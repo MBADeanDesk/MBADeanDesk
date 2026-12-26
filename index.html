@@ -89,15 +89,27 @@
         Step into the Dean's office of a full-time MBA program for a ten-year term. Set admissions policy, answer Trustee mandates, navigate hiring cycles and federal loan caps, and decide what to publish when the annual employment report comes due.
       </p>
 
-      <!-- PLAY MODE TOGGLE (SIMPLIFIED vs FULL CONTROL) -->
-      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D8D0C1] bg-[#F6F2EA] px-4 py-3">
-        <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-[#141414]">Control Mode</div>
-          <div id="modeDesc" class="text-xs text-[#57534E] mt-0.5">Quick Play: Pick a high-level admissions stance (Grow, Balanced, or Protect Selectivity) without micromanaging sliders. Switch anytime.</div>
+      <!-- PLAY & TIMELINE MODE TOGGLES -->
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D8D0C1] bg-[#F6F2EA] px-3.5 py-2.5">
+          <div class="min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#141414]">Timeline Mode</div>
+            <div id="timelineDesc" class="text-[11px] text-[#57534E] mt-0.5">Blind Cycle: 10 randomized macro years with zero historical hindsight.</div>
+          </div>
+          <div class="inline-flex rounded border border-[#141414] bg-[#FFFDF9] p-0.5 text-[11px] font-semibold shrink-0">
+            <button id="tlBlindBtn" type="button" class="px-2.5 py-1 rounded-sm bg-[#141414] text-white transition">Blind Cycle</button>
+            <button id="tlHistBtn" type="button" class="px-2.5 py-1 rounded-sm text-[#141414] hover:bg-[#EDE7DC] transition">2021–2030</button>
+          </div>
         </div>
-        <div class="inline-flex rounded border border-[#141414] bg-[#FFFDF9] p-0.5 text-xs font-semibold">
-          <button id="modeQuickBtn" type="button" class="px-3 py-1.5 rounded-sm bg-[#141414] text-white transition">Quick Play</button>
-          <button id="modeFullBtn" type="button" class="px-3 py-1.5 rounded-sm text-[#141414] hover:bg-[#EDE7DC] transition">Full Control</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D8D0C1] bg-[#F6F2EA] px-3.5 py-2.5">
+          <div class="min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#141414]">Control Mode</div>
+            <div id="modeDesc" class="text-[11px] text-[#57534E] mt-0.5">Quick Play: 1-click admissions stance (switch to sliders anytime).</div>
+          </div>
+          <div class="inline-flex rounded border border-[#141414] bg-[#FFFDF9] p-0.5 text-[11px] font-semibold shrink-0">
+            <button id="modeQuickBtn" type="button" class="px-2.5 py-1 rounded-sm bg-[#141414] text-white transition">Quick Play</button>
+            <button id="modeFullBtn" type="button" class="px-2.5 py-1 rounded-sm text-[#141414] hover:bg-[#EDE7DC] transition">Full Control</button>
+          </div>
         </div>
       </div>
 
@@ -195,11 +207,19 @@
       <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
           <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E] mb-1.5">Enrollment, Seekers &amp; Hiring Slots</div>
-          <div class="h-36"><canvas id="endChartSupplyDemand"></canvas></div>
+          <div class="h-32"><canvas id="endChartSupplyDemand"></canvas></div>
         </div>
         <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
-          <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E] mb-1.5">Scrutiny, Trust &amp; Board (Warn 60 / Leak 70)</div>
-          <div class="h-36"><canvas id="endChartGovernance"></canvas></div>
+          <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E] mb-1.5">Press Scrutiny (Warn 60 / Leak 70+)</div>
+          <div class="h-32"><canvas id="endChartScrutiny"></canvas></div>
+        </div>
+        <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
+          <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E] mb-1.5">NRB Rank (#) &amp; Hot Seat Floor</div>
+          <div class="h-32"><canvas id="endChartRank"></canvas></div>
+        </div>
+        <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
+          <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E] mb-1.5">Endowment Balance ($B)</div>
+          <div class="h-32"><canvas id="endChartEndowment"></canvas></div>
         </div>
       </div>
 
@@ -369,6 +389,7 @@
                 <div class="text-[11px] text-[#57534E] mt-0.5">Tighter cohort, lower tuition, generous scholarships. Stronger placement, tighter cash.</div>
               </button>
             </div>
+            <div id="quickRepDragNote" class="hidden mono text-[11px] px-2.5 py-1.5 border"></div>
           </div>
 
           <!-- GRANULAR SLIDERS (COLLAPSED IN QUICK PLAY, OPEN IN FULL CONTROL) -->
@@ -378,6 +399,7 @@
                 <div class="flex justify-between text-xs"><span class="font-semibold">Target 2Y Class Size</span><span id="valSeats" class="mono font-bold text-[#1C3D5A]">600</span></div>
                 <input id="slSeats" type="range" min="180" max="900" step="20" value="600" class="w-full mt-2" />
                 <div class="flex justify-between text-[10px] text-[#57534E] mt-1"><span>Est. Fill: <b id="estFillPct" class="mono text-[#141414]">100%</b></span><span>Actual: <b id="estActualSeats" class="mono text-[#141414]">600</b></span></div>
+                <div id="estRepDragNote" class="text-[10px] mono text-[#57534E] mt-0.5"></div>
               </div>
 
               <div class="border border-[#D8D0C1] bg-[#F6F2EA]/70 p-3">
@@ -523,6 +545,7 @@
           </div>
 
           <div id="p3GuidanceNote" class="border-l-4 border-[#1C3D5A] bg-[#F2F6FA] px-3 py-2 text-xs text-[#292524]"></div>
+          <div id="p3LeakAlert" class="hidden border-2 border-[#9E2A2B] bg-[#FDF2F2] px-3 py-2 text-xs font-bold text-[#9E2A2B] mono"></div>
 
           <div id="outcomeLevers" class="space-y-2"></div>
 
@@ -543,34 +566,51 @@
 
           <div id="p4SummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs mono"></div>
 
+          <!-- STOCHASTIC PUBLISHED EMPLOYMENT REPORT -->
+          <div id="p4MockReport" class="border-2 border-[#141414] bg-[#FFFDF9] p-4"></div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">Enrollment, Seekers &amp; Employer Slots</div>
                 <div class="mono text-[9px] text-[#78716C]">2-Yr Lag View</div>
               </div>
-              <div class="h-48"><canvas id="chartSupplyDemand"></canvas></div>
+              <div class="h-44"><canvas id="chartSupplyDemand"></canvas></div>
             </div>
             <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">Published vs. Actual 90-Day Placement (%)</div>
                 <div class="mono text-[9px] text-[#78716C]">Warn 80% · Alert 70%</div>
               </div>
-              <div class="h-48"><canvas id="chartPlacement"></canvas></div>
+              <div class="h-44"><canvas id="chartPlacement"></canvas></div>
             </div>
             <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">Scrutiny, Employer Trust &amp; Board (0–100)</div>
-                <div class="mono text-[9px] text-[#9E2A2B]">Warn 60 · Leak Zone 70+</div>
-              </div>
-              <div class="h-48"><canvas id="chartGovernance"></canvas></div>
-            </div>
-            <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">NRB Rank &amp; Endowment ($B)</div>
+                <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">NRB Rank (#)</div>
                 <div class="mono text-[9px] text-[#9E2A2B]">Hot Seat Floor Marked</div>
               </div>
-              <div class="h-48"><canvas id="chartDivergence"></canvas></div>
+              <div class="h-40"><canvas id="chartRank"></canvas></div>
+            </div>
+            <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">Endowment Balance ($B)</div>
+                <div class="mono text-[9px] text-[#1B5E3F]">Standalone Scale</div>
+              </div>
+              <div class="h-40"><canvas id="chartEndowment"></canvas></div>
+            </div>
+            <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">Press Scrutiny (0–100)</div>
+                <div class="mono text-[9px] text-[#9E2A2B]">Warn 60 · Leak Zone 70+</div>
+              </div>
+              <div class="h-40"><canvas id="chartScrutiny"></canvas></div>
+            </div>
+            <div class="border border-[#D8D0C1] bg-[#FFFDF9] p-3">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#57534E]">Employer Trust &amp; Board (0–100)</div>
+                <div class="mono text-[9px] text-[#78716C]">Higher Is Stronger</div>
+              </div>
+              <div class="h-40"><canvas id="chartTrustBoard"></canvas></div>
             </div>
           </div>
 
@@ -705,18 +745,18 @@
           demandIndex: 122, peerBenchmark: 96.0, label: 'Late Boom', appMult: 1.00, floorBase: 112000, endowReturnRange: [-0.04, 0.04],
           crisis: 'Peer programs are launching high-margin 1-year specialty degrees and raising sticker tuition to fund faculty raises.',
           options: [
-            { text: 'Approve Faculty Raises via 4% Tuition Surcharge (+$7M Cash, -3 Employer Trust, +5 Board)', fn: (s) => { s.cash += 7; s.trust = clamp(s.trust - 3, 0, 100); s.board = clamp(s.board + 5, 0, 100); return 'Faculty retained; student debt ratios edged upward.'; } },
-            { text: 'Absorb Inflation Internally & Hold Tuition Flat (-$6M Cash, +5 Employer Trust)', fn: (s) => { s.cash -= 6; s.trust = clamp(s.trust + 5, 0, 100); return 'Holding sticker price drew praise from recruiters and applicants.'; } }
+            { text: 'Approve Faculty Raises via 4% Tuition Surcharge (+$7M Cash, +5 Board, +4 Scrutiny)', fn: (s) => { s.cash += 7; s.board = clamp(s.board + 5, 0, 100); s.heat = clamp(s.heat + 4, 0, 100); return 'Faculty retained; students pushed back on higher sticker fees.'; } },
+            { text: 'Absorb Inflation Internally & Hold Tuition Flat (-$6M Cash, -5 Scrutiny, +1.5 Rank Score)', fn: (s) => { s.cash -= 6; s.heat = clamp(s.heat - 5, 0, 100); s.rankScore += 1.5; return 'Holding sticker price drew strong applicant yield and favorable press.'; } }
           ]
         },
         2023: {
           title: 'Rate-Hike Chill & Delayed Start Dates',
           desc: 'Rapid interest-rate hikes freeze big-tech PM hiring and force major consulting firms to defer incoming start dates by 6–9 months.',
           demandIndex: 82, peerBenchmark: 88.5, label: 'Hiring Slowdown', appMult: 0.90, floorBase: 76000, endowReturnRange: [0.04, 0.11],
-          crisis: 'Several anchor consulting and tech employers ask to cut campus recruiting slots by 30% for next year.',
+          crisis: "Anchor consulting and tech firms are freezing next year's hiring budgets by ~30%. You cannot control employer headcount—only how much you invest in finding alternative hiring pipelines.",
           options: [
-            { text: 'Invest in Mid-Market & Corporate Finance Outreach (-$5M Cash, +8 Employer Trust)', fn: (s) => { s.cash -= 5; s.trust = clamp(s.trust + 8, 0, 100); return 'Diversified employer roster cushioned the tech freeze.'; } },
-            { text: 'Cut Career Services Headcount to Protect Margin (+$5M Cash, -6 Employer Trust, +5 Board)', fn: (s) => { s.cash += 5; s.trust = clamp(s.trust - 6, 0, 100); s.board = clamp(s.board + 5, 0, 100); return 'Operating margin held firm; students complained of thin recruiting support.'; } }
+            { text: 'Fund Mid-Market & Corporate Finance Outreach (-$5M Cash, +6 Employer Trust, Stronger Pipeline)', fn: (s) => { s.cash -= 5; s.trust = clamp(s.trust + 6, 0, 100); s.secularDemandMult = Number(clamp((s.secularDemandMult || 1.0) + 0.02, 0.62, 1.15).toFixed(3)); return 'Diversified employer outreach opened non-coastal and mid-market roles.'; } },
+            { text: 'Trim Career-Coaching Staff to Protect Margin (+$5M Cash, +5 Board, -2% Career-Support Drag)', fn: (s) => { s.cash += 5; s.board = clamp(s.board + 5, 0, 100); s.secularDemandMult = Number(clamp((s.secularDemandMult || 1.0) - 0.02, 0.62, 1.15).toFixed(3)); return 'Operating margin held firm; thinner coaching left more students sourcing roles solo.'; } }
           ]
         },
         2024: {
@@ -725,7 +765,7 @@
           demandIndex: 70, peerBenchmark: 83.5, label: 'Conversion Slump', appMult: 0.86, floorBase: 58000, endowReturnRange: [0.05, 0.12],
           crisis: 'A large cohort admitted during the 2022 peak is graduating into a frozen market. Alumni are asking why placement headlines look weaker.',
           options: [
-            { text: 'Launch Funded Alumni-Startup Stipend Program (-$6M Cash, +7 Employer Trust, -4 Scrutiny)', fn: (s) => { s.cash -= 6; s.trust = clamp(s.trust + 7, 0, 100); s.heat = clamp(s.heat - 4, 0, 100); return 'Bridge roles kept grads active and built goodwill.'; } },
+            { text: 'Launch Funded Alumni-Startup Stipend Program (-$6M Cash, -6 Scrutiny, +2% Placement Support)', fn: (s) => { s.cash -= 6; s.heat = clamp(s.heat - 6, 0, 100); s.secularDemandMult = Number(clamp((s.secularDemandMult || 1.0) + 0.02, 0.62, 1.15).toFixed(3)); return 'Bridge roles kept grads active and eased student frustration.'; } },
             { text: 'Rebrand Career Center & Trim Unfavorable Report Tables (+$3M Cash, +10 Scrutiny, +3 Board)', fn: (s) => { s.cash += 3; s.heat = clamp(s.heat + 10, 0, 100); s.board = clamp(s.board + 3, 0, 100); return 'External optics smoothed over; student forums noticed missing footnotes.'; } }
           ]
         },
@@ -746,7 +786,7 @@
           crisis: 'Loan-reliant applicants face a $70K+/yr private borrowing gap. Higher sticker tuition severely hurts fill rates outside top-brand schools.',
           options: [
             { text: 'Partner with a Private Lender & Launch Direct Admits (+$6M Cash, -6 Trust, +8 Scrutiny)', fn: (s) => { s.cash += 6; s.trust = clamp(s.trust - 6, 0, 100); s.heat = clamp(s.heat + 8, 0, 100); s.toggles.flex2 = true; return 'Private loan bridge kept seats filled, but debt ratios worsened.'; } },
-            { text: 'Cut 15% of Administrative Bloat to Lower Net Tuition (+$7M Cash, -$4M/yr OpEx, -8 Board, +4 Trust)', fn: (s) => { s.cash += 7; s.fixedOpex = Math.max(8, s.fixedOpex - 4); s.board = clamp(s.board - 8, 0, 100); s.trust = clamp(s.trust + 4, 0, 100); return 'Leaner operating base allows competitive pricing under OBBBA caps.'; } }
+            { text: 'Cut 15% of Administrative Bloat to Lower Net Tuition (+$7M Cash, -$4M/yr OpEx, -8 Board, -6 Scrutiny)', fn: (s) => { s.cash += 7; s.fixedOpex = Math.max(8, s.fixedOpex - 4); s.board = clamp(s.board - 8, 0, 100); s.heat = clamp(s.heat - 6, 0, 100); return 'Leaner operating base allows competitive pricing under OBBBA caps.'; } }
           ]
         }
       };
@@ -771,7 +811,7 @@
           crisis: 'Former students and plaintiffs\' attorneys start requesting raw employment directory data, non-seeker counts, and self-employment classifications.',
           options: [
             { text: 'Retain Outside Litigation & PR Counsel (-$8M Cash, -16 Scrutiny, +4 Board)', fn: (s) => { s.cash -= 8; s.heat = clamp(s.heat - 16, 0, 100); s.board = clamp(s.board + 4, 0, 100); return 'Legal shield cooled press inquiries, though skepticism lingered.'; } },
-            { text: 'Publish Full Audited Outcomes Separating Sponsored Returnees (-20 Scrutiny, +8 Trust, -3 Rank Score)', fn: (s) => { s.heat = clamp(s.heat - 20, 0, 100); s.trust = clamp(s.trust + 8, 0, 100); s.rankScore -= 3; return 'Full audit neutralized legal risk and boosted employer credibility.'; } }
+            { text: 'Publish Full Audited Outcomes Separating Sponsored Returnees (-20 Scrutiny, +2 PC, -3 Rank Score)', fn: (s) => { s.heat = clamp(s.heat - 20, 0, 100); s.politicalCapital += 2; s.rankScore -= 3; return 'Full audit neutralized legal risk and earned faculty and press credibility.'; } }
           ]
         },
         {
@@ -782,7 +822,7 @@
           crisis: 'Dozens of graduating students who banked exclusively on one structured pipeline are suddenly back on the open market weeks before graduation.',
           options: [
             { text: 'Fund Emergency Re-Recruiting & Bridge Stipends (-$8M Cash, +7 Employer Trust, -3 Rank Score)', fn: (s) => { s.cash -= 8; s.trust = clamp(s.trust + 7, 0, 100); s.rankScore -= 3; return 'Rapid outreach placed stranded grads, though headline rank took a short-term hit.'; } },
-            { text: 'Steer Stranded Grads to "Postponing" & "Own Venture" (+$4M Cash, +2.5 Rank, +5 Board, +12 Scrutiny, -5 Trust)', fn: (s) => { s.cash += 4; s.rankScore += 2.5; s.board = clamp(s.board + 5, 0, 100); s.heat = clamp(s.heat + 12, 0, 100); s.trust = clamp(s.trust - 5, 0, 100); return 'Clean headline metrics kept Board and applicants happy while unplaced debt piled up.'; } }
+            { text: 'Steer Stranded Grads to "Postponing" & "Own Venture" (+$4M Cash, +2.5 Rank, +5 Board, +14 Scrutiny)', fn: (s) => { s.cash += 4; s.rankScore += 2.5; s.board = clamp(s.board + 5, 0, 100); s.heat = clamp(s.heat + 14, 0, 100); return 'Clean headline metrics kept Board and applicants happy while press scrutiny climbed.'; } }
           ]
         },
         {
@@ -837,7 +877,7 @@
           crisis: 'Trade journalists request your raw reporting denominators, non-response counts, and full salary floor distributions.',
           options: [
             { text: 'Retain External Legal & Communications Counsel (-$6M Cash, -14 Scrutiny, +4 Board)', fn: (s) => { s.cash -= 6; s.heat = clamp(s.heat - 14, 0, 100); s.board = clamp(s.board + 4, 0, 100); return 'Coverage cooled after a coordinated PR response.'; } },
-            { text: 'Release Complete Unedited Outcomes Tables (-18 Scrutiny, +6 Employer Trust, -3 Rank Score)', fn: (s) => { s.heat = clamp(s.heat - 18, 0, 100); s.trust = clamp(s.trust + 6, 0, 100); s.rankScore -= 3; return 'Short-term rank dip, strong regulator and recruiter praise.'; } }
+            { text: 'Release Complete Unedited Outcomes Tables (-18 Scrutiny, +2 PC, -3 Rank Score)', fn: (s) => { s.heat = clamp(s.heat - 18, 0, 100); s.politicalCapital += 2; s.rankScore -= 3; return 'Short-term rank dip, strong regulator and press credibility.'; } }
           ]
         },
         {
@@ -869,7 +909,7 @@
           demandIndex: 57, peerBenchmark: 76.5, label: 'Conversion Cliff', appMult: 0.78, floorBase: 45000, endowReturnRange: [0.02, 0.10],
           crisis: 'Nearly 40% of summer tech and media interns did not receive return offers, while admissions still headlines the 95% internship figure.',
           options: [
-            { text: 'Lead Admissions Marketing With "95% Internship Rate" & Bury Full-Time Flows (+$4M Cash, +2.0 Rank Score, +10 Scrutiny, -5 Trust)', fn: (s) => { s.cash += 4; s.rankScore += 2.0; s.heat = clamp(s.heat + 10, 0, 100); s.trust = clamp(s.trust - 5, 0, 100); return 'Protected incoming yield optics while students complained of bait-and-switch stats.'; } },
+            { text: 'Lead Admissions Marketing With "95% Internship Rate" & Bury Full-Time Flows (+$4M Cash, +2.0 Rank Score, +12 Scrutiny)', fn: (s) => { s.cash += 4; s.rankScore += 2.0; s.heat = clamp(s.heat + 12, 0, 100); return 'Protected incoming yield optics while students complained of bait-and-switch stats.'; } },
             { text: 'Publish Intern-to-FT Conversion Data & Fund Fall Re-Recruiting Sprint (-$5M Cash, +8 Employer Trust, -6 Scrutiny, +3 Board)', fn: (s) => { s.cash -= 5; s.trust = clamp(s.trust + 8, 0, 100); s.heat = clamp(s.heat - 6, 0, 100); s.board = clamp(s.board + 3, 0, 100); return 'Transparent conversion tracking and emergency recruiting steadied student morale.'; } }
           ]
         },
@@ -880,8 +920,8 @@
           demandIndex: 68, peerBenchmark: 80.0, label: 'Competence Hit', appMult: 0.80, floorBase: 52000, endowReturnRange: [0.02, 0.09],
           crisis: 'Students and prospective applicants question how a six-figure management program cannot proofread its own employment statistics.',
           options: [
-            { text: 'Quietly Scrub the Typos Overnight & Issue a Boilerplate Note (+$2M Cash Saved, +2 Board, +9 Scrutiny, -6 Trust)', fn: (s) => { s.cash += 2; s.board = clamp(s.board + 2, 0, 100); s.heat = clamp(s.heat + 9, 0, 100); s.trust = clamp(s.trust - 6, 0, 100); return 'Avoided formal embarrassment, though screenshots of the stealth edits circulated online.'; } },
-            { text: 'Issue Public Errata, Clean Raw Tables & Overhaul Career Analytics (-$4M Cash, -8 Scrutiny, +7 Trust, -3 Board)', fn: (s) => { s.cash -= 4; s.heat = clamp(s.heat - 8, 0, 100); s.trust = clamp(s.trust + 7, 0, 100); s.board = clamp(s.board - 3, 0, 100); return 'Short-term trustee annoyance, but students and recruiters respected the clean reset.'; } }
+            { text: 'Quietly Scrub the Typos Overnight & Issue a Boilerplate Note (+$2M Cash Saved, +2 Board, +12 Scrutiny, -1.5 Rank)', fn: (s) => { s.cash += 2; s.board = clamp(s.board + 2, 0, 100); s.heat = clamp(s.heat + 12, 0, 100); s.rankScore -= 1.5; return 'Avoided formal embarrassment, though screenshots of the stealth edits circulated online.'; } },
+            { text: 'Issue Public Errata, Clean Raw Tables & Overhaul Career Analytics (-$4M Cash, -10 Scrutiny, +2 PC, -3 Board)', fn: (s) => { s.cash -= 4; s.heat = clamp(s.heat - 10, 0, 100); s.politicalCapital += 2; s.board = clamp(s.board - 3, 0, 100); return 'Short-term trustee annoyance, but students and journalists respected the clean reset.'; } }
           ]
         },
         {
@@ -902,8 +942,8 @@
           demandIndex: 65, peerBenchmark: 79.0, label: 'Category Split', appMult: 0.81, floorBase: 50000, endowReturnRange: [0.02, 0.09],
           crisis: 'Breaking out standalone PM roles cuts your headline tech-product share nearly in half overnight, while rivals still publish blended buckets.',
           options: [
-            { text: 'Keep Broad Legacy "Product & Commercial" Rollups Until Enforced (+2.0 Rank Score, +4 Board, +9 Scrutiny, -4 Trust)', fn: (s) => { s.rankScore += 2.0; s.board = clamp(s.board + 4, 0, 100); s.heat = clamp(s.heat + 9, 0, 100); s.trust = clamp(s.trust - 4, 0, 100); return 'Protected headline category share for another cycle at the cost of rising scrutiny.'; } },
-            { text: 'Adopt Strict Split Early & Re-Benchmark Historical Tables (-8 Scrutiny, +6 Employer Trust, -2.5 Rank Score)', fn: (s) => { s.heat = clamp(s.heat - 8, 0, 100); s.trust = clamp(s.trust + 6, 0, 100); s.rankScore -= 2.5; return 'Took a one-year optics hit in exchange for durable recruiter and press credibility.'; } }
+            { text: 'Keep Broad Legacy "Product & Commercial" Rollups Until Enforced (+2.0 Rank Score, +4 Board, +11 Scrutiny)', fn: (s) => { s.rankScore += 2.0; s.board = clamp(s.board + 4, 0, 100); s.heat = clamp(s.heat + 11, 0, 100); return 'Protected headline category share for another cycle at the cost of rising scrutiny.'; } },
+            { text: 'Adopt Strict Split Early & Re-Benchmark Historical Tables (-10 Scrutiny, +2 PC, -2.5 Rank Score)', fn: (s) => { s.heat = clamp(s.heat - 10, 0, 100); s.politicalCapital += 2; s.rankScore -= 2.5; return 'Took a one-year optics hit in exchange for durable reporting credibility.'; } }
           ]
         },
         {
@@ -925,14 +965,14 @@
           crisis: 'Your contract comes up for compliance review as trustees debate whether to accept the new 1x severance ceiling or structure a foundation workaround.',
           options: [
             {
-              text: 'Comply Cleanly: Cap Buyout at 1x Base & Freeze Mid-Term Poaching (-10 Scrutiny, +4 Trust, +4 Board)',
+              text: 'Comply Cleanly: Cap Buyout at 1x Base & Freeze Mid-Term Poaching (-12 Scrutiny, +4 Board, +2 PC)',
               fn: (s) => {
                 s.execPayCapActive = true;
                 s.buyout = Number(s.deanSalary.toFixed(2));
                 s.carouselLockedUntil = s.year + 2;
                 s.rivals.forEach(r => { r.buyout = Number(r.deanSalary.toFixed(2)); });
-                s.heat = clamp(s.heat - 10, 0, 100);
-                s.trust = clamp(s.trust + 4, 0, 100);
+                s.heat = clamp(s.heat - 12, 0, 100);
+                s.politicalCapital += 2;
                 s.board = clamp(s.board + 4, 0, 100);
                 if (!s.activeModifiers.some(m => m.id === 'exec_pay_cap')) {
                   s.activeModifiers.push({ id: 'exec_pay_cap', label: '1x Buyout Cap', positive: false });
@@ -1049,21 +1089,20 @@
           crisis: 'The Provost warns that absorbing the higher tax will permanently trim your annual endowment draw by 15% unless you expand need-based student aid.',
           options: [
             {
-              text: 'Expand Need-Based Student Aid to Qualify for Exemption (-$7M Cash, +5 Trust, -6 Scrutiny, Keep Full Draw)',
+              text: 'Expand Need-Based Student Aid to Qualify for Exemption (-$7M Cash, +2 Rank Score, -8 Scrutiny, Keep Full Draw)',
               fn: (s) => {
                 s.cash -= 7;
-                s.trust = clamp(s.trust + 5, 0, 100);
-                s.heat = clamp(s.heat - 6, 0, 100);
+                s.rankScore += 2;
+                s.heat = clamp(s.heat - 8, 0, 100);
                 return 'Higher student aid preserved your full endowment draw and earned favorable press.';
               }
             },
             {
-              text: 'Absorb the Excise Tax & Hike Tuition Surcharges (+$5M Cash, -15% Permanent Endowment Draw, +6 Scrutiny, -3 Trust)',
+              text: 'Absorb the Excise Tax & Hike Tuition Surcharges (+$5M Cash, -15% Permanent Endowment Draw, +8 Scrutiny)',
               fn: (s) => {
                 s.cash += 5;
                 s.endowmentDrawMult = Number(clamp((s.endowmentDrawMult || 1.0) * 0.85, 0.70, 1.0).toFixed(3));
-                s.heat = clamp(s.heat + 6, 0, 100);
-                s.trust = clamp(s.trust - 3, 0, 100);
+                s.heat = clamp(s.heat + 8, 0, 100);
                 if (!s.activeModifiers.some(m => m.id === 'endowment_tax')) {
                   s.activeModifiers.push({ id: 'endowment_tax', label: 'Endowment Tax (-15% Draw)', positive: false });
                 }
@@ -1080,21 +1119,20 @@
           crisis: 'Peer deans press you to join the boycott. Joining eases reporting scrutiny, but breaking ranks hands you a short-term standings jump.',
           options: [
             {
-              text: 'Join the Peer Boycott & Withhold Proprietary Survey Data (-10 Scrutiny, +5 Employer Trust, -3.5 Rank Score)',
+              text: 'Join the Peer Boycott & Withhold Proprietary Survey Data (-12 Scrutiny, +2 PC, -3.5 Rank Score)',
               fn: (s) => {
-                s.heat = clamp(s.heat - 10, 0, 100);
-                s.trust = clamp(s.trust + 5, 0, 100);
+                s.heat = clamp(s.heat - 12, 0, 100);
+                s.politicalCapital += 2;
                 s.rankScore -= 3.5;
                 return 'You stood with the boycott; the magazine penalized missing data with a sharp standings dip.';
               }
             },
             {
-              text: 'Break Ranks & Submit Full Survey Data to Climb Standings (+3.5 Rank Score, +5 Board, +9 Scrutiny, -4 Trust)',
+              text: 'Break Ranks & Submit Full Survey Data to Climb Standings (+3.5 Rank Score, +5 Board, +11 Scrutiny)',
               fn: (s) => {
                 s.rankScore += 3.5;
                 s.board = clamp(s.board + 5, 0, 100);
-                s.heat = clamp(s.heat + 9, 0, 100);
-                s.trust = clamp(s.trust - 4, 0, 100);
+                s.heat = clamp(s.heat + 11, 0, 100);
                 return 'Your school jumped in the rankings while peers and student forums criticized the defection.';
               }
             }
@@ -1103,26 +1141,63 @@
       ];
 
       const OUTCOME_OPTIONS = [
-        { id: 'clock6m', label: 'Extended 6-Month Reporting Window', desc: 'Lead public release with publication-date offers rather than 90-day cutoff.', boost: 5.5, heat: 11, trust: 0, cost: 0 },
-        { id: 'ownBiz', label: 'Venture Founder Reclassification', desc: 'Move unplaced seekers exploring projects into "Starting Own Business."', boost: 4.8, heat: 10, trust: 0, cost: 0 },
-        { id: 'techRollup', label: 'Integrated Marketing & Product Category', desc: 'Combine technology product roles with marketing and general management.', boost: 2.5, heat: 7, trust: 0, cost: 0 },
-        { id: 'fellows', label: 'Post-Graduate Research Fellowship Stipend', desc: 'Offer $2,000/mo temporary campus fellowships to unplaced graduates.', boost: 4.5, heat: 6, trust: 0, cost: 2.5 },
-        { id: 'omitFloors', label: 'Summary-Only Table Format', desc: 'Publish medians only; omit raw class headcounts, non-response rates, and salary bounds.', boost: 3.0, heat: 9, trust: 0, cost: 0 },
-        { id: 'cleanAudit', label: 'Full 90-Day Standardized Audit Disclosure', desc: '100% reporting, raw bounds, and strict 90-day cutoff. Cools Press Scrutiny.', boost: 0, heat: -12, trust: 1, cost: 0, exclusive: true }
+        { id: 'clock6m', label: 'Extended 6-Month Reporting Window', desc: 'Lead public release with 6-month / publication-date offers rather than the 90-day cutoff.', boost: 5.5, heat: 11, trust: 0, cost: 0 },
+        { id: 'ownBiz', label: 'Steer Unplaced Grads to "Starting Own Business"', desc: 'Advise unplaced seekers exploring side projects to classify as founders/not seeking to shrink the denominator.', boost: 4.8, heat: 10, trust: 0, cost: 0 },
+        { id: 'quietDrop', label: 'Halt Follow-Up on Unresponsive Grads', desc: 'Tell Career Services to stop chasing non-responders so unplaced grads legally drop out of the "Known" denominator.', boost: 4.2, heat: 9, trust: 0, cost: 0 },
+        { id: 'fellows', label: 'Post-Graduate Campus Fellowship Stipend', desc: 'Pay $2,000/mo temporary campus research fellowships to unplaced grads so they count as employed at Day 90.', boost: 4.5, heat: 6, trust: 0, cost: 2.5 },
+        { id: 'omitFloors', label: 'Suppress Low-End Cells ("Insufficient Data <3")', desc: 'Mask bottom-decile salary minimums and weak industry bands as "*N/A (<3 responses)" to hide tail-end floors.', boost: 3.0, heat: 8, trust: 0, cost: 0 },
+        { id: 'techRollup', label: 'Merge Tech PM into Marketing & General Mgmt', desc: 'Fold slumping standalone Product Management roles into broader commercial buckets.', boost: 2.5, heat: 7, trust: 0, cost: 0 },
+        { id: 'cleanAudit', label: 'Full 90-Day Standardized Audit Disclosure', desc: '100% response outreach, raw salary bounds, strict 90-day cutoff, zero denominator exclusions.', boost: 0, heat: -12, trust: 0, cost: 0, exclusive: true }
       ];
 
-      function buildScenarioTimeline(rng = Math.random) {
-        const shuffled = [...FUTURE_WRENCHES];
-        for (let i = shuffled.length - 1; i > 0; i--) {
+      function shuffleCopy(arr, rng) {
+        const out = [...arr];
+        for (let i = out.length - 1; i > 0; i--) {
           const j = Math.floor(rng() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          [out[i], out[j]] = [out[j], out[i]];
         }
+        return out;
+      }
+
+      function buildScenarioTimeline(rng = Math.random, timelineMode = 'historical') {
+        if (timelineMode === 'blind') {
+          const earlyPool = shuffleCopy([
+            FIXED_SHOCKS[2021],
+            FIXED_SHOCKS[2022],
+            FUTURE_WRENCHES.find(w => w.id === 'reindustrial'),
+            FUTURE_WRENCHES.find(w => w.id === 'herd_headline')
+          ], rng);
+          const usedIds = new Set(earlyPool.slice(0, 2).map(x => x.id || x.title));
+          const midLatePool = shuffleCopy([
+            FIXED_SHOCKS[2023],
+            FIXED_SHOCKS[2024],
+            FIXED_SHOCKS[2025],
+            { ...FIXED_SHOCKS[2026], id: 'obbba_cap' },
+            ...FUTURE_WRENCHES.filter(w => !usedIds.has(w.id) && w.id !== 'obbba_repeal')
+          ], rng);
+          const tl = { 1: earlyPool[0], 2: earlyPool[1] };
+          let obbbaYear = 99;
+          for (let y = 3; y <= 10; y++) {
+            const card = midLatePool[y - 3];
+            tl[y] = card;
+            if (card && card.id === 'obbba_cap') obbbaYear = y;
+          }
+          if (obbbaYear <= 7 && rng() < 0.35) {
+            const rep = FUTURE_WRENCHES.find(w => w.id === 'obbba_repeal');
+            tl[obbbaYear <= 6 ? 9 : 10] = rep;
+          }
+          return { timeline: tl, obbbaStartYear: obbbaYear };
+        }
+        const shuffled = shuffleCopy(FUTURE_WRENCHES, rng);
         return {
-          ...FIXED_SHOCKS,
-          2027: shuffled[0],
-          2028: shuffled[1],
-          2029: shuffled[2],
-          2030: shuffled[3]
+          timeline: {
+            ...FIXED_SHOCKS,
+            2027: shuffled[0],
+            2028: shuffled[1],
+            2029: shuffled[2],
+            2030: shuffled[3]
+          },
+          obbbaStartYear: 2026
         };
       }
 
@@ -1131,10 +1206,10 @@
         return sh && typeof sh.peerBenchmark === 'number' ? sh.peerBenchmark : 82.0;
       }
 
-      function estimateCohortDebt2Y(tuition, nilM, seats, year, obbbaRepealed = false) {
+      function estimateCohortDebt2Y(tuition, nilM, seats, year, obbbaRepealed = false, obbbaStartYear = 2026) {
         const aidPerStudent = Math.min(tuition * 1.7, (nilM * 1e6) / Math.max(1, seats));
         const baseBorrow = Math.max(12000, (tuition * 2 - aidPerStudent) * 0.78 + 18000);
-        const privateExcess = (year >= 2026 && !obbbaRepealed) ? Math.max(0, baseBorrow - 41000) : 0;
+        const privateExcess = (year >= obbbaStartYear && !obbbaRepealed) ? Math.max(0, baseBorrow - 41000) : 0;
         return Math.round(baseBorrow + privateExcess * 0.08);
       }
 
@@ -1171,10 +1246,13 @@
         return 'Underdog Turnaround';
       }
 
-      function createState(archKey, rng = Math.random) {
+      function createState(archKey, rng = Math.random, timelineMode = 'historical') {
         const a = ARCHETYPES[archKey];
         if (!a) throw new Error(`Unknown archetype: ${archKey}`);
-        const initDebt = estimateCohortDebt2Y(a.baseTuition, a.baseNil, a.baseSeats, 2021);
+        const startYear = timelineMode === 'blind' ? 1 : 2021;
+        const endYear = timelineMode === 'blind' ? 10 : 2030;
+        const built = buildScenarioTimeline(rng, timelineMode);
+        const initDebt = estimateCohortDebt2Y(a.baseTuition, a.baseNil, a.baseSeats, startYear, false, built.obbbaStartYear);
         const mandateIdx = Math.floor(rng() * MANDATES.length);
         // Stochastic starting position within each tier for replayability
         const scoreRanges = { m7: [88.4, 98.3], t15: [74.6, 86.2], t25: [57.5, 69.8] };
@@ -1195,7 +1273,11 @@
           deanSalary: a.deanSalary,
           deanBanked: a.deanSalary,
           buyout: a.buyout,
-          timeline: buildScenarioTimeline(rng),
+          timelineMode,
+          startYear,
+          endYear,
+          obbbaStartYear: built.obbbaStartYear,
+          timeline: built.timeline,
           mandateId: MANDATES[mandateIdx].id,
           politicalCapital: 2,
           upgrades: new Set(),
@@ -1205,7 +1287,7 @@
           prevEndow: rolledEndow,
           lastNet: 0,
           lastFill: 1.0,
-          year: 2021,
+          year: startYear,
           phase: 1,
           rank: a.rank,
           prevRank: a.rank,
@@ -1226,10 +1308,11 @@
           gmat: a.baseGmat,
           toggles: { oneYear: false, flex2: false, adjunct: false },
           pipeline: [
-            { gradYear: 2021, seats: a.baseSeats, oneYearSeats: 0, gmat: a.baseGmat, quality: 78, avgDebt: initDebt },
-            { gradYear: 2022, seats: a.baseSeats, oneYearSeats: 0, gmat: a.baseGmat, quality: 78, avgDebt: initDebt }
+            { gradYear: startYear, seats: a.baseSeats, oneYearSeats: 0, gmat: a.baseGmat, quality: 78, avgDebt: initDebt },
+            { gradYear: startYear + 1, seats: a.baseSeats, oneYearSeats: 0, gmat: a.baseGmat, quality: 78, avgDebt: initDebt }
           ],
           currentReport: null,
+          lastMockReport: null,
           selectedOpts: new Set(),
           history: {
             years: [], realPlaced: [], pubPlaced: [], endowmentB: [], cashM: [],
@@ -1298,7 +1381,8 @@
       function calcFillRate(s, includeNoise = false, rng = Math.random) {
         const shock = s.timeline[s.year];
         const brand = getBrandMultiplier(s);
-        const obbbaDrag = (s.year >= 2026 && !s.obbbaRepealed)
+        const obbYr = s.obbbaStartYear || 2026;
+        const obbbaDrag = (s.year >= obbYr && !s.obbbaRepealed)
           ? Math.max(0, (s.tuition - 68000) / 1000) * 0.0068 * s.obbbaSensitivity
           : 0;
         const tuitionDrag = Math.max(0, (s.tuition - 78000) / 1000) * (0.0085 / brand);
@@ -1340,7 +1424,7 @@
         const varOpex = (actualSeats + secondYearSeats) * 0.016;
         const opex = s.fixedOpex + varOpex + s.debtService;
         const net = totalRev - s.nil - opex;
-        const estDebt = estimateCohortDebt2Y(s.tuition, s.nil, actualSeats, s.year, !!s.obbbaRepealed);
+        const estDebt = estimateCohortDebt2Y(s.tuition, s.nil, actualSeats, s.year, !!s.obbbaRepealed, s.obbbaStartYear || 2026);
         return { fill, actualSeats, totalRev, endowDraw, opex, net, estDebt };
       }
 
@@ -1381,7 +1465,8 @@
         const salaryFloor = Math.max(30500, Math.round(shock.floorBase - floorPenalty + (grad.gmat - 715) * 350));
 
         const base1Y = s.tuition * 1.15 + 18000;
-        const debt1Y = Math.round(base1Y + ((s.year >= 2026 && !s.obbbaRepealed) ? Math.max(0, base1Y - 20500) * 0.08 : 0));
+        const obbYr = s.obbbaStartYear || 2026;
+        const debt1Y = Math.round(base1Y + ((s.year >= obbYr && !s.obbbaRepealed) ? Math.max(0, base1Y - 20500) * 0.08 : 0));
         const avgGradDebt = Math.round(
           (grad.seats * grad.avgDebt + grad.oneYearSeats * debt1Y) / Math.max(1, totalGrad)
         );
@@ -1549,6 +1634,55 @@
         return res;
       }
 
+      function buildMockEmploymentReport(s, cp, rng = Math.random) {
+        const r = s.currentReport;
+        const opts = s.selectedOpts || new Set();
+        const baseNotSeeking = Math.max(0, r.totalGrad - r.totalSeekers);
+        const unplaced = r.overflow;
+        const ownBizMoved = opts.has('ownBiz') ? Math.min(unplaced, Math.max(1, Math.round(unplaced * randRange(0.24, 0.34, rng)))) : 0;
+        const quietDropped = opts.has('quietDrop') ? Math.min(Math.max(0, unplaced - ownBizMoved), Math.max(1, Math.round(unplaced * randRange(0.20, 0.30, rng)))) : 0;
+        const pubSeekers = Math.max(1, r.totalSeekers - ownBizMoved - quietDropped);
+        const fellowsAdded = opts.has('fellows') ? Math.min(Math.max(0, unplaced - ownBizMoved - quietDropped), Math.max(1, Math.round(r.totalSeekers * 0.045))) : 0;
+        const clockAdded = opts.has('clock6m') ? Math.min(Math.max(0, pubSeekers - r.totalPlaced - fellowsAdded), Math.max(1, Math.round(r.totalSeekers * 0.055))) : 0;
+        const pubPlacedCount = Math.min(pubSeekers, Math.round((cp.pubPct / 100) * pubSeekers));
+
+        const tierBase = s.archKey === 'm7' ? 175000 : s.archKey === 't15' ? 166000 : 142000;
+        const macroSal = (s.timeline[s.year].demandIndex - 80) * 140;
+        const medianBase = Math.round((tierBase + macroSal + randRange(-4500, 5500, rng)) / 500) * 500;
+        const medianBonus = Math.round((30000 + randRange(-4000, 6000, rng)) / 500) * 500;
+        const maxBase = Math.round((medianBase + randRange(48000, 82000, rng)) / 1000) * 1000;
+        const minBase = r.salaryFloor;
+
+        const consShare = Math.round(randRange(26, 36, rng));
+        const finShare = Math.round(randRange(22, 31, rng));
+        const pmShare = Math.round(randRange(s.timeline[s.year].demandIndex >= 95 ? 16 : 8, s.timeline[s.year].demandIndex >= 95 ? 24 : 15, rng));
+        const mktGmShare = Math.max(8, 100 - consShare - finShare - pmShare);
+
+        return {
+          gradYear: r.gradYear,
+          totalGrad: r.totalGrad,
+          baseNotSeeking,
+          ownBizMoved,
+          quietDropped,
+          actualSeekers: r.totalSeekers,
+          pubSeekers,
+          actualPlaced: r.totalPlaced,
+          pubPlacedCount,
+          fellowsAdded,
+          clockAdded,
+          pubPct: cp.pubPct,
+          realPct: r.realAcceptPct,
+          windowLabel: opts.has('clock6m') ? '6 Months Post-Graduation' : '90 Days Post-Graduation',
+          medianBase,
+          medianBonus,
+          minBaseLabel: opts.has('omitFloors') ? '*N/A (<3 responses)' : `$${minBase.toLocaleString()}`,
+          maxBaseLabel: `$${maxBase.toLocaleString()}`,
+          techRollup: opts.has('techRollup'),
+          cleanAudit: opts.has('cleanAudit'),
+          shares: { consShare, finShare, pmShare, mktGmShare }
+        };
+      }
+
       function stepPhase3(s, rng = Math.random) {
         const r = s.currentReport;
         const cp = calcOutcomePreview(s);
@@ -1602,7 +1736,8 @@
           s.board = clamp(s.board - 6, 0, 100);
         }
 
-        s.history.years.push(String(s.year));
+        s.lastMockReport = buildMockEmploymentReport(s, cp, rng);
+        s.history.years.push(s.timelineMode === 'blind' ? `Yr ${s.year}` : String(s.year));
         s.history.realPlaced.push(Number(r.realAcceptPct.toFixed(1)));
         s.history.pubPlaced.push(Number(cp.pubPct.toFixed(1)));
         s.history.endowmentB.push(Number((s.endowment / 1000).toFixed(3)));
@@ -1624,9 +1759,15 @@
       }
 
       function checkDeanCarousel(s, rng = Math.random) {
-        if (s.carouselOffered || s.year < 2025 || s.year > 2028) return null;
+        const termYear = s.year - (s.startYear || 2021) + 1;
+        if (s.carouselOffered || termYear < 5 || termYear > 8) return null;
         if (s.carouselLockedUntil && s.year <= s.carouselLockedUntil) return null;
         if (s.rank > s.hotSeatFloor || s.board < 68) return null;
+        const recentPub = s.history.pubPlaced.slice(-2);
+        const recentReal = s.history.realPlaced.slice(-2);
+        const avgPub = recentPub.length ? recentPub.reduce((a, b) => a + b, 0) / recentPub.length : 0;
+        const avgReal = recentReal.length ? recentReal.reduce((a, b) => a + b, 0) / recentReal.length : 0;
+        if (avgPub < 82 || avgReal < 70) return null;
         if (rng() > 0.26) return null;
         s.carouselOffered = true;
         const newPay = Number((s.deanSalary + 0.45).toFixed(2));
@@ -1710,10 +1851,11 @@
             compNote: `Dean Compensation Collected: $${s.deanBanked.toFixed(2)}M + $${s.buyout.toFixed(2)}M Golden Parachute buyout.`
           };
         }
-        if (s.year >= 2030 && s.phase === 4) {
+        if (s.year >= (s.endYear || 2030) && s.phase === 4) {
+          const span = s.timelineMode === 'blind' ? 'YEARS 1–10' : '2021–2030';
           return {
             ended: true, status: 'complete',
-            title: 'DECADE LEDGER (2021–2030)',
+            title: `DECADE LEDGER (${span})`,
             body: `You completed a full ten-year term at ${s.schoolName}. Compare the institution's balance sheet against the cumulative outcomes of the graduates admitted under your tenure.`,
             compNote: `Total 10-Year Dean Compensation Collected: $${s.deanBanked.toFixed(2)}M`
           };
@@ -1754,14 +1896,21 @@
     };
 
     let S = null;
+    let timelineMode = 'blind'; // 'blind' | 'historical'
     let controlMode = 'quick'; // 'quick' | 'full'
     let activePreset = 'balanced';
+    const fmtYear = (y) => (S && S.timelineMode === 'blind') ? `Year ${y}` : `AY ${y}`;
+    const fmtClassYr = (y) => (S && S.timelineMode === 'blind') ? `Year ${y}` : `${y}`;
     let chartPlacement = null;
-    let chartDivergence = null;
+    let chartRank = null;
+    let chartEndowment = null;
     let chartSupplyDemand = null;
-    let chartGovernance = null;
+    let chartScrutiny = null;
+    let chartTrustBoard = null;
     let endChartSupplyDemand = null;
-    let endChartGovernance = null;
+    let endChartScrutiny = null;
+    let endChartRank = null;
+    let endChartEndowment = null;
 
     const fmtMoneyM = (v) => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(1)}M`;
     const fmtEndow = (m) => m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : `$${Math.round(m)}M`;
@@ -1795,15 +1944,32 @@
       }
     }
 
+    function setTimelineMode(mode) {
+      timelineMode = mode;
+      const bBtn = document.getElementById('tlBlindBtn');
+      const hBtn = document.getElementById('tlHistBtn');
+      const tDesc = document.getElementById('timelineDesc');
+      if (mode === 'blind') {
+        bBtn.className = 'px-2.5 py-1 rounded-sm bg-[#141414] text-white transition';
+        hBtn.className = 'px-2.5 py-1 rounded-sm text-[#141414] hover:bg-[#EDE7DC] transition';
+        tDesc.textContent = 'Blind Cycle: 10 randomized macro years with zero historical hindsight.';
+      } else {
+        hBtn.className = 'px-2.5 py-1 rounded-sm bg-[#141414] text-white transition';
+        bBtn.className = 'px-2.5 py-1 rounded-sm text-[#141414] hover:bg-[#EDE7DC] transition';
+        tDesc.textContent = 'Historical + Forecast: Replay 2021–2026 shocks plus 4 random 2027–2030 wrenches.';
+      }
+    }
+
     function initGame(archKey) {
       SFX.chime();
-      S = DeansDeskEngine.createState(archKey);
+      S = DeansDeskEngine.createState(archKey, Math.random, timelineMode);
       activePreset = 'balanced';
       document.getElementById('startModal').classList.add('hidden');
       document.getElementById('endModal').classList.add('hidden');
       document.getElementById('carouselModal').classList.add('hidden');
       const m = DeansDeskEngine.MANDATES.find(x => x.id === S.mandateId);
       addWire(`Appointed Dean of ${S.schoolName} (#${S.rank} · ${S.startProfile}, $${(S.endowment / 1000).toFixed(2)}B Endowment). Mandate: ${m.name}.`, 'good');
+      postYearWire(S.year, S.timeline[S.year]);
       setControlMode(controlMode);
       syncSlidersFromState();
       renderAll();
@@ -1844,7 +2010,7 @@
 
     function renderHeader() {
       document.getElementById('schoolNameHdr').textContent = S.schoolName;
-      document.getElementById('yearBadge').textContent = `AY ${S.year}`;
+      document.getElementById('yearBadge').textContent = fmtYear(S.year);
       document.getElementById('deanCompHdr').textContent = `Pay $${S.deanBanked.toFixed(1)}M`;
       document.getElementById('kpiRank').textContent = `#${S.rank}`;
       document.getElementById('kpiFloor').textContent = `#${S.hotSeatFloor}`;
@@ -1867,8 +2033,9 @@
 
       document.getElementById('hotSeatBadge').classList.toggle('hidden', S.rank <= S.hotSeatFloor);
       const obbEl = document.getElementById('obbbaBadge');
-      obbEl.classList.toggle('hidden', S.year < 2026);
-      if (S.obbbaRepealed) {
+      if (S.year < (S.obbbaStartYear || 2026)) {
+        obbEl.className = 'hidden';
+      } else if (S.obbbaRepealed) {
         obbEl.textContent = 'OBBBA Repealed';
         obbEl.className = 'mono border border-[#1B5E3F] bg-[#EEF6F1] text-[#1B5E3F] px-2 py-0.5 text-[10px] font-bold uppercase';
       } else {
@@ -1915,7 +2082,7 @@
     }
 
     function renderPhase1() {
-      document.getElementById('p1GradYear').textContent = S.year + 2;
+      document.getElementById('p1GradYear').textContent = fmtClassYr(S.year + 2);
       const p1 = DeansDeskEngine.calcPhase1Cash(S, false);
 
       const netEl = document.getElementById('p1ProjNet');
@@ -1925,6 +2092,35 @@
       document.getElementById('valSeats').textContent = S.seats;
       document.getElementById('estFillPct').textContent = `${Math.round(p1.fill * 100)}%`;
       document.getElementById('estActualSeats').textContent = p1.actualSeats;
+      const dragNote = document.getElementById('estRepDragNote');
+      if (dragNote) {
+        const rReal = S.history.realPlaced.slice(-2);
+        const rPub = S.history.pubPlaced.slice(-2);
+        if (rReal.length > 0) {
+          const avgR = rReal.reduce((a, b) => a + b, 0) / rReal.length;
+          const avgP = rPub.length ? rPub.reduce((a, b) => a + b, 0) / rPub.length : avgR;
+          const perceived = 0.60 * avgP + 0.40 * avgR;
+          const qDrag = document.getElementById('quickRepDragNote');
+          if (perceived < 85) {
+            const dragPp = Math.round(((85 - perceived) * 1.35) / Math.pow(DeansDeskEngine.getBrandMultiplier(S), 0.75));
+            const txt = `Trailing Outcomes Drag: -${dragPp}pp fill (60% pub ${avgP.toFixed(0)}% / 40% actual ${avgR.toFixed(0)}%)`;
+            dragNote.textContent = txt;
+            dragNote.className = 'text-[10px] mono text-[#9E2A2B] font-semibold mt-0.5';
+            if (qDrag) {
+              qDrag.textContent = txt;
+              qDrag.className = 'mono text-[11px] px-2.5 py-1.5 border border-[#9E2A2B] bg-[#FDF2F2] text-[#9E2A2B] font-semibold';
+            }
+          } else {
+            dragNote.textContent = `Trailing Outcomes: Healthy (${perceived.toFixed(0)}% perceived)`;
+            dragNote.className = 'text-[10px] mono text-[#1B5E3F] mt-0.5';
+            if (qDrag) qDrag.className = 'hidden';
+          }
+        } else {
+          dragNote.textContent = '';
+          const qDrag = document.getElementById('quickRepDragNote');
+          if (qDrag) qDrag.className = 'hidden';
+        }
+      }
       document.getElementById('valTuition').textContent = `$${S.tuition.toLocaleString()}`;
       document.getElementById('estDebtVal').textContent = `$${Math.round(p1.estDebt / 1000)}K`;
       document.getElementById('valNil').textContent = `$${S.nil}.0M`;
@@ -1987,8 +2183,8 @@
 
     function renderPhase2() {
       const sh = S.timeline[S.year];
-      document.getElementById('shockTag').textContent = S.year >= 2027 ? 'Future Scenario Wrench' : 'Annual Market Briefing';
-      document.getElementById('shockTitle').textContent = `${S.year}: ${sh.title}`;
+      document.getElementById('shockTag').textContent = (S.timelineMode === 'blind' || S.year >= 2027) ? 'Macro Scenario Wrench' : 'Annual Market Briefing';
+      document.getElementById('shockTitle').textContent = `${fmtYear(S.year)}: ${sh.title}`;
       document.getElementById('shockDesc').textContent = sh.desc;
       document.getElementById('shockImpacts').innerHTML = `
         <div class="border border-[#D8D0C1] bg-[#F6F2EA] p-2.5 text-xs">
@@ -2000,8 +2196,9 @@
           <div class="mono text-base font-bold text-[#141414]">${Math.round(sh.appMult * 100)}% of baseline</div>
         </div>
         <div class="border border-[#D8D0C1] bg-[#F6F2EA] p-2.5 text-xs">
-          <div class="text-[#57534E]">Entry Wage Floor</div>
+          <div class="text-[#57534E]" title="Estimated bottom-decile / off-cycle offer level for unplaced grads (not median MBA base salary)">Tail-End Offer Floor*</div>
           <div class="mono text-base font-bold text-[#1C3D5A]">$${sh.floorBase.toLocaleString()}</div>
+          <div class="text-[9px] text-[#78716C] mt-0.5">*Off-cycle / bottom-decile</div>
         </div>`;
 
       const d = sh.demandIndex;
@@ -2037,7 +2234,7 @@
       const cp = DeansDeskEngine.calcOutcomePreview(S);
       const bench = DeansDeskEngine.getPeerBenchmark(S);
 
-      document.getElementById('p3GradYear').textContent = r.gradYear;
+      document.getElementById('p3GradYear').textContent = fmtClassYr(r.gradYear);
       document.getElementById('p3PeerBench').textContent = `${bench.toFixed(1)}%`;
       document.getElementById('p3PubHeadline').textContent = `${cp.pubPct.toFixed(1)}%`;
       document.getElementById('p3EffectiveBoost').textContent = cp.boost === 0
@@ -2074,8 +2271,13 @@
       } else {
         guide.textContent = `Mixed cycle: raw placement (${r.realAcceptPct.toFixed(1)}%) sits near the ${bench.toFixed(1)}% peer benchmark. Balance short-term rank & enrollment optics against Press Scrutiny and leak risk.`;
       }
+      const leakEl = document.getElementById('p3LeakAlert');
       if (cp.leakRisk > 0) {
-        guide.textContent += ` ⚠ DREAD ZONE: Projected Scrutiny (${Math.round(cp.estHeat)}) carries a ${cp.leakRisk}% chance of a surprise investigative exposé this year.`;
+        leakEl.classList.remove('hidden');
+        leakEl.textContent = `⚠ LEAK ALERT (${cp.leakRisk}% RISK): Projected Press Scrutiny (${Math.round(cp.estHeat)}) puts this report inside the investigative exposé zone.`;
+      } else {
+        leakEl.classList.add('hidden');
+        leakEl.textContent = '';
       }
 
       document.getElementById('outcomeLevers').innerHTML = DeansDeskEngine.OUTCOME_OPTIONS.map(l => {
@@ -2088,7 +2290,7 @@
               <div class="flex flex-wrap justify-between gap-2">
                 <span class="font-bold text-[#141414]">${l.label}</span>
                 <span class="mono text-[11px] ${isClean ? 'text-[#1B5E3F]' : 'text-[#9E2A2B]'}">
-                  ${isClean ? '-12 Scrutiny, +6 Trust' : `+${l.boost}% Headline, +${l.heat} Scrutiny, ${l.trust} Trust${l.cost ? `, -$${l.cost}M` : ''}`}
+                  ${isClean ? '-12 Scrutiny (Zero Spin)' : `+${l.boost}% Headline, +${l.heat} Scrutiny${l.cost ? `, -$${l.cost}M` : ''}`}
                 </span>
               </div>
               <div class="text-[#57534E] mt-0.5">${l.desc}</div>
@@ -2114,7 +2316,50 @@
     }
 
     function renderPhase4(lastStepInfo) {
-      document.getElementById('p4Year').textContent = S.year;
+      document.getElementById('p4Year').textContent = fmtClassYr(S.year);
+      const mr = S.lastMockReport;
+      const mrEl = document.getElementById('p4MockReport');
+      if (mr && mrEl) {
+        const gap = Number((mr.pubPct - mr.realPct).toFixed(1));
+        const sh = mr.shares;
+        const funcRows = mr.techRollup
+          ? `<div class="flex justify-between"><span>Consulting</span><b>${sh.consShare}%</b></div>
+             <div class="flex justify-between"><span>Financial Services</span><b>${sh.finShare}%</b></div>
+             <div class="flex justify-between text-[#9A6700]"><span>Marketing &amp; Commercial Product*</span><b>${sh.pmShare + sh.mktGmShare}%</b></div>`
+          : `<div class="flex justify-between"><span>Consulting</span><b>${sh.consShare}%</b></div>
+             <div class="flex justify-between"><span>Financial Services</span><b>${sh.finShare}%</b></div>
+             <div class="flex justify-between"><span>Tech / Product Mgmt</span><b>${sh.pmShare}%</b></div>
+             <div class="flex justify-between"><span>General Mgmt / Ops</span><b>${sh.mktGmShare}%</b></div>`;
+        mrEl.innerHTML = `
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-2 mb-3 border-b border-[#D8D0C1]">
+            <div>
+              <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#9A6700]">Published Career Outcomes PDF · ${mr.windowLabel}</div>
+              <div class="serif text-lg font-bold text-[#141414]">${S.schoolName} — Class of ${fmtClassYr(mr.gradYear)} Employment Report</div>
+            </div>
+            <span class="mono text-[11px] font-bold px-2 py-0.5 border ${gap > 1 ? 'border-[#9A6700] bg-[#FAF4E6] text-[#9A6700]' : 'border-[#1B5E3F] bg-[#EEF6F1] text-[#1B5E3F]'}">
+              ${gap > 1 ? `Published ${mr.pubPct.toFixed(1)}% (+${gap.toFixed(1)}pp vs. Actual ${mr.realPct.toFixed(1)}%)` : `Audited ${mr.pubPct.toFixed(1)}% (Zero Spin)`}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mono">
+            <div class="space-y-1.5 bg-[#F6F2EA] border border-[#D8D0C1] p-3">
+              <div class="text-[10px] font-bold uppercase text-[#57534E] pb-1 border-b border-[#D8D0C1]">Denominator &amp; Offer Accounting</div>
+              <div class="flex justify-between"><span>Total Graduating Class</span><b>${mr.totalGrad}</b></div>
+              <div class="flex justify-between text-[#57534E]"><span>Sponsored / Continuing Ed</span><span>-${mr.baseNotSeeking}</span></div>
+              ${mr.ownBizMoved > 0 ? `<div class="flex justify-between text-[#9A6700] font-semibold"><span>"Starting Own Business" Excl.</span><span>-${mr.ownBizMoved}</span></div>` : ''}
+              ${mr.quietDropped > 0 ? `<div class="flex justify-between text-[#9A6700] font-semibold"><span>No Recent Info (Unresponsive)</span><span>-${mr.quietDropped}</span></div>` : ''}
+              <div class="flex justify-between pt-1 border-t border-[#D8D0C1]"><span>Published "Seeking" Base</span><b>${mr.pubSeekers} <span class="text-[10px] text-[#57534E] font-normal">(Actual: ${mr.actualSeekers})</span></b></div>
+              <div class="flex justify-between"><span>Reported Offers Accepted</span><b>${mr.pubPlacedCount}${mr.fellowsAdded > 0 ? ` <span class="text-[10px] text-[#9A6700]">(+${mr.fellowsAdded} fellows)</span>` : ''}</b></div>
+              <div class="flex justify-between pt-1 border-t border-[#141414] font-bold"><span>Published Acceptance Rate</span><span class="text-[#1C3D5A]">${mr.pubPct.toFixed(1)}%</span></div>
+            </div>
+            <div class="space-y-1.5 bg-[#F6F2EA] border border-[#D8D0C1] p-3">
+              <div class="text-[10px] font-bold uppercase text-[#57534E] pb-1 border-b border-[#D8D0C1]">Compensation &amp; Function Mix</div>
+              <div class="flex justify-between"><span>Median Base Salary</span><b>$${mr.medianBase.toLocaleString()}</b></div>
+              <div class="flex justify-between"><span>Median Signing Bonus</span><b>$${mr.medianBonus.toLocaleString()}</b></div>
+              <div class="flex justify-between"><span>Reported Salary Range</span><b class="${mr.minBaseLabel.includes('N/A') ? 'text-[#9A6700]' : ''}">${mr.minBaseLabel} – ${mr.maxBaseLabel}</b></div>
+              <div class="pt-1.5 mt-1 border-t border-[#D8D0C1] space-y-1">${funcRows}</div>
+            </div>
+          </div>`;
+      }
       const idx = S.history.years.length - 1;
       const realP = S.history.realPlaced[idx];
       const pubP = S.history.pubPlaced[idx];
@@ -2213,7 +2458,7 @@
       });
     }
 
-    function buildGovernanceChart(canvasId, prevInstance) {
+    function buildScrutinyChart(canvasId, prevInstance) {
       const el = document.getElementById(canvasId);
       if (!el || typeof Chart === 'undefined') return prevInstance;
       if (prevInstance) prevInstance.destroy();
@@ -2223,9 +2468,7 @@
         data: {
           labels: S.history.years,
           datasets: [
-            { label: 'Press Scrutiny', data: S.history.heat, borderColor: '#9E2A2B', backgroundColor: 'rgba(158,42,43,0.08)', borderWidth: 2, tension: 0.25 },
-            { label: 'Employer Trust', data: S.history.trust, borderColor: '#1C3D5A', borderWidth: 1.8, tension: 0.25 },
-            { label: 'Board Confidence', data: S.history.board, borderColor: '#1B5E3F', borderWidth: 1.8, borderDash: [4, 3], tension: 0.25 }
+            { label: 'Press Scrutiny', data: S.history.heat, borderColor: '#9E2A2B', backgroundColor: 'rgba(158,42,43,0.10)', borderWidth: 2, tension: 0.25, fill: true }
           ]
         },
         options: {
@@ -2235,14 +2478,108 @@
             legend: { labels: { color: '#44403C', font: { family: 'JetBrains Mono', size: 9 }, boxWidth: 10 } },
             thresholdLines: {
               lines: [
-                { value: 60, color: '#B45309', label: 'WARN 60 (Rank Drag)' },
-                { value: 70, color: '#9E2A2B', label: 'ALERT 70 (Leak Zone)', dash: [3, 3] }
+                { value: 60, color: '#B45309', label: 'WARN 60' },
+                { value: 70, color: '#9E2A2B', label: 'LEAK 70+', dash: [3, 3] }
               ]
             }
           },
           scales: {
             x: { ticks: { color: '#57534E', font: { size: 9 } }, grid: { color: '#EDE7DC' } },
             y: { min: 0, max: 100, ticks: { color: '#57534E', font: { size: 9 } }, grid: { color: '#EDE7DC' } }
+          }
+        }
+      });
+    }
+
+    function buildTrustBoardChart(canvasId, prevInstance) {
+      const el = document.getElementById(canvasId);
+      if (!el || typeof Chart === 'undefined') return prevInstance;
+      if (prevInstance) prevInstance.destroy();
+      return new Chart(el.getContext('2d'), {
+        type: 'line',
+        plugins: [thresholdLinesPlugin],
+        data: {
+          labels: S.history.years,
+          datasets: [
+            { label: 'Employer Trust', data: S.history.trust, borderColor: '#1C3D5A', borderWidth: 2, tension: 0.25 },
+            { label: 'Board Confidence', data: S.history.board, borderColor: '#1B5E3F', borderWidth: 2, borderDash: [4, 3], tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#44403C', font: { family: 'JetBrains Mono', size: 9 }, boxWidth: 10 } },
+            thresholdLines: {
+              lines: [
+                { value: 40, color: '#B45309', label: 'WARN 40' },
+                { value: 20, color: '#9E2A2B', label: 'ALERT 20', dash: [3, 3] }
+              ]
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#57534E', font: { size: 9 } }, grid: { color: '#EDE7DC' } },
+            y: { min: 0, max: 100, ticks: { color: '#57534E', font: { size: 9 } }, grid: { color: '#EDE7DC' } }
+          }
+        }
+      });
+    }
+
+    function buildRankChart(canvasId, prevInstance) {
+      const el = document.getElementById(canvasId);
+      if (!el || typeof Chart === 'undefined') return prevInstance;
+      if (prevInstance) prevInstance.destroy();
+      const maxRankAxis = Math.min(36, Math.max(S.hotSeatFloor + 4, ...S.history.rank, 12));
+      return new Chart(el.getContext('2d'), {
+        type: 'line',
+        plugins: [thresholdLinesPlugin],
+        data: {
+          labels: S.history.years,
+          datasets: [
+            { label: 'NRB Rank (#)', data: S.history.rank, borderColor: '#141414', backgroundColor: 'rgba(20,20,20,0.06)', borderWidth: 2.2, tension: 0.2, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#44403C', font: { family: 'JetBrains Mono', size: 9 }, boxWidth: 10 } },
+            thresholdLines: {
+              lines: [
+                { value: Math.max(2, S.hotSeatFloor - 2), axis: 'y', color: '#B45309', label: `WARN #${Math.max(2, S.hotSeatFloor - 2)}` },
+                { value: S.hotSeatFloor, axis: 'y', color: '#9E2A2B', label: `HOT SEAT #${S.hotSeatFloor}`, dash: [3, 3] }
+              ]
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#57534E', font: { size: 9 } }, grid: { color: '#EDE7DC' } },
+            y: { reverse: true, min: 1, max: maxRankAxis, ticks: { color: '#141414', font: { size: 9 }, stepSize: 2 }, grid: { color: '#EDE7DC' } }
+          }
+        }
+      });
+    }
+
+    function buildEndowmentChart(canvasId, prevInstance) {
+      const el = document.getElementById(canvasId);
+      if (!el || typeof Chart === 'undefined') return prevInstance;
+      if (prevInstance) prevInstance.destroy();
+      return new Chart(el.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: S.history.years,
+          datasets: [
+            { label: 'Endowment ($B)', data: S.history.endowmentB, borderColor: '#1B5E3F', backgroundColor: 'rgba(27,94,63,0.10)', borderWidth: 2, tension: 0.25, fill: true }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#44403C', font: { family: 'JetBrains Mono', size: 9 }, boxWidth: 10 } }
+          },
+          scales: {
+            x: { ticks: { color: '#57534E', font: { size: 9 } }, grid: { color: '#EDE7DC' } },
+            y: { ticks: { color: '#1B5E3F', font: { size: 9 }, callback: (v) => `$${Number(v).toFixed(2)}B` }, grid: { color: '#EDE7DC' } }
           }
         }
       });
@@ -2281,41 +2618,11 @@
         }
       });
 
-      const ctx2 = document.getElementById('chartDivergence').getContext('2d');
-      if (chartDivergence) chartDivergence.destroy();
-      const maxRankAxis = Math.min(36, Math.max(S.hotSeatFloor + 6, ...S.history.rank, 14));
-      chartDivergence = new Chart(ctx2, {
-        type: 'line',
-        plugins: [thresholdLinesPlugin],
-        data: {
-          labels,
-          datasets: [
-            { label: 'NRB Rank (#)', data: S.history.rank, borderColor: '#141414', borderWidth: 2, yAxisID: 'y', tension: 0.25 },
-            { label: 'Endowment ($B)', data: S.history.endowmentB, borderColor: '#1B5E3F', borderWidth: 1.8, borderDash: [4, 3], yAxisID: 'y1', tension: 0.25 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: '#44403C', font: { family: 'JetBrains Mono', size: 9 }, boxWidth: 10 } },
-            thresholdLines: {
-              lines: [
-                { value: Math.max(2, S.hotSeatFloor - 2), axis: 'y', color: '#B45309', label: `WARN #${Math.max(2, S.hotSeatFloor - 2)}` },
-                { value: S.hotSeatFloor, axis: 'y', color: '#9E2A2B', label: `HOT SEAT #${S.hotSeatFloor}`, dash: [3, 3] }
-              ]
-            }
-          },
-          scales: {
-            x: { ticks: { color: '#57534E', font: { size: 9 } }, grid: { color: '#EDE7DC' } },
-            y: { reverse: true, min: 1, max: maxRankAxis, ticks: { color: '#141414', font: { size: 9 } }, grid: { color: '#EDE7DC' } },
-            y1: { position: 'right', ticks: { color: '#1B5E3F', font: { size: 9 } }, grid: { drawOnChartArea: false } }
-          }
-        }
-      });
-
       chartSupplyDemand = buildSupplyDemandChart('chartSupplyDemand', chartSupplyDemand);
-      chartGovernance = buildGovernanceChart('chartGovernance', chartGovernance);
+      chartRank = buildRankChart('chartRank', chartRank);
+      chartEndowment = buildEndowmentChart('chartEndowment', chartEndowment);
+      chartScrutiny = buildScrutinyChart('chartScrutiny', chartScrutiny);
+      chartTrustBoard = buildTrustBoardChart('chartTrustBoard', chartTrustBoard);
     }
 
     function renderRivals() {
@@ -2325,17 +2632,30 @@
       ].sort((a, b) => b.score - a.score);
 
       const pIdx = board.findIndex(x => x.isPlayer);
-      const start = Math.max(0, Math.min(pIdx - 5, board.length - 12));
-      const slice = board.slice(start, start + 12);
-
-      document.getElementById('rivalList').innerHTML = slice.map((item, i) => {
-        const rk = start + i + 1;
-        return `
+      const indices = [];
+      for (let i = 0; i < Math.min(3, board.length); i++) indices.push(i);
+      const winStart = Math.max(3, Math.min(pIdx - 2, board.length - 8));
+      const winEnd = Math.min(board.length, Math.max(winStart + 8, pIdx + 3));
+      for (let i = winStart; i < winEnd; i++) {
+        if (!indices.includes(i)) indices.push(i);
+      }
+      const slice = indices.map(i => board[i]);
+      const rows = [];
+      let prevIdx = -1;
+      for (const i of indices) {
+        if (prevIdx !== -1 && i > prevIdx + 1) {
+          rows.push(`<div class="text-center text-[10px] text-[#A8A29E] py-0.5 tracking-widest">···</div>`);
+        }
+        const item = board[i];
+        const rk = i + 1;
+        rows.push(`
           <div title="Base Pay: $${item.deanSalary.toFixed(2)}M/yr · Buyout: $${item.buyout.toFixed(2)}M" class="flex items-center justify-between px-2 py-1 ${item.isPlayer ? 'bg-[#141414] text-white font-bold' : 'border-b border-[#EDE7DC] text-[#292524]'}">
             <span class="truncate"><span class="opacity-60 mr-1.5">#${rk}</span>${item.name}</span>
             <span class="text-[10px] ${item.isPlayer ? 'text-[#E7E0D2]' : 'text-[#57534E]'} ml-2 shrink-0">$${item.deanSalary.toFixed(2)}M · ${item.score.toFixed(1)}</span>
-          </div>`;
-      }).join('');
+          </div>`);
+        prevIdx = i;
+      }
+      document.getElementById('rivalList').innerHTML = rows.join('');
 
       const foot = document.getElementById('peerCompFoot');
       if (foot) {
@@ -2343,6 +2663,44 @@
         const avgPay = peerSlice.reduce((a, b) => a + b.deanSalary, 0) / Math.max(1, peerSlice.length);
         const avgBuy = peerSlice.reduce((a, b) => a + b.buyout, 0) / Math.max(1, peerSlice.length);
         foot.innerHTML = `<span>You: <b class="text-[#141414]">$${S.deanSalary.toFixed(2)}M</b> ($${S.buyout.toFixed(1)}M cap)</span><span>Peers: <b>$${avgPay.toFixed(2)}M</b> ($${avgBuy.toFixed(1)}M)</span>`;
+      }
+    }
+
+    const WIRE_BULLETINS = {
+      2021: [
+        'Historical · Zero-rate venture boom sends consulting & tech hiring targets to record highs.',
+        'Historical · Application volumes surge as remote work lifts career-switcher interest.'
+      ],
+      2022: [
+        'Historical · Late-2022 generative AI chatbot launch triggers enterprise automation pilots.',
+        'Historical · Major tech platforms announce broad cost-cutting after pandemic over-hiring.'
+      ],
+      2023: [
+        'Historical · Tech giants declare a "Year of Efficiency" with layoffs and middle-management cuts.',
+        'Historical · Job boards project $200K+ "prompt engineering" roles; MBA start dates deferred.'
+      ],
+      2024: [
+        'Historical · Major Wall Street banks expand AI-native analyst tooling for financial modeling.',
+        'Historical · Summer internship return-offer rates slide sharply across consulting and tech.'
+      ],
+      2025: [
+        'Historical · Visa processing friction and skills-first hiring weigh on international placements.',
+        'Historical · Prospective students scrutinize 6-month vs. 90-day reporting footnotes online.'
+      ],
+      2026: [
+        'Historical · Federal Grad PLUS loan caps ($20.5K/yr) push high-sticker borrowers to private lenders.',
+        'Historical · Major advisory firms cite agentic AI workflows while trimming junior hiring intake.'
+      ]
+    };
+
+    function postYearWire(year, shock) {
+      if (!S || !shock) return;
+      const isForecast = S.timelineMode === 'blind' || year >= 2027;
+      const prefix = S.timelineMode === 'blind' ? '[Cycle Wire]' : (year >= 2027 ? '[Forecast]' : '[Briefing]');
+      addWire(`${prefix} ${shock.title}: ${shock.label}.`, isForecast && shock.demandIndex < 68 ? 'bad' : 'info');
+      const items = S.timelineMode === 'historical' ? WIRE_BULLETINS[year] : null;
+      if (items && items.length) {
+        addWire(items[Math.floor(Math.random() * items.length)], 'info');
       }
     }
 
@@ -2401,11 +2759,15 @@
 
       document.getElementById('endModal').classList.remove('hidden');
       endChartSupplyDemand = buildSupplyDemandChart('endChartSupplyDemand', endChartSupplyDemand);
-      endChartGovernance = buildGovernanceChart('endChartGovernance', endChartGovernance);
+      endChartScrutiny = buildScrutinyChart('endChartScrutiny', endChartScrutiny);
+      endChartRank = buildRankChart('endChartRank', endChartRank);
+      endChartEndowment = buildEndowmentChart('endChartEndowment', endChartEndowment);
       return true;
     }
 
     // === EVENT LISTENERS ===
+    document.getElementById('tlBlindBtn').addEventListener('click', () => { SFX.click(); setTimelineMode('blind'); });
+    document.getElementById('tlHistBtn').addEventListener('click', () => { SFX.click(); setTimelineMode('historical'); });
     document.getElementById('modeQuickBtn').addEventListener('click', () => { SFX.click(); setControlMode('quick'); });
     document.getElementById('modeFullBtn').addEventListener('click', () => { SFX.click(); setControlMode('full'); });
     document.getElementById('toggleControlModeBtn').addEventListener('click', () => {
@@ -2507,6 +2869,7 @@
       if (activePreset !== 'custom') {
         DeansDeskEngine.applyPreset(S, activePreset);
       }
+      postYearWire(S.year, S.timeline[S.year]);
       syncSlidersFromState();
       renderAll();
     });
