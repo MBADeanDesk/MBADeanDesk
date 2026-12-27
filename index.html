@@ -1137,6 +1137,118 @@
               }
             }
           ]
+        },
+        {
+          id: 'visa_rebound',
+          title: 'High-Skill Visa & International Talent Rebound',
+          desc: 'A policy swing eases student-visa processing and restores multi-year work-authorization pathways. Full-pay international applications surge—relieving tuition and fill-rate pressure even though domestic hiring remains selective.',
+          demandIndex: 72, peerBenchmark: 81.5, label: 'International Surge', appMult: 0.94, floorBase: 54000, endowReturnRange: [0.02, 0.10],
+          crisis: 'Full-pay international demand is suddenly back. Expanding intake brings immediate cash, but those graduates still have to clear a competitive domestic job market in two years.',
+          options: [
+            {
+              text: 'Expand Full-Pay International Intake for Operating Cash (+$10M Cash, +60 seats to Year 1, +4 Scrutiny)',
+              fn: (s) => {
+                s.cash += 10;
+                s.pipeline[1].seats += 60;
+                s.heat = clamp(s.heat + 4, 0, 100);
+                return "Full-pay tuition strengthened operating cash while adding 60 more grads to next year's class.";
+              }
+            },
+            {
+              text: 'Hold Class Size Flat & Redirect Full-Pay Tuition Into Merit Aid (-$2M Cash, +1.5 Rank Score, -4 Scrutiny)',
+              fn: (s) => {
+                s.cash -= 2;
+                s.rankScore += 1.5;
+                s.heat = clamp(s.heat - 4, 0, 100);
+                return 'Kept cohort size disciplined while cross-subsidizing higher-scoring domestic admits.';
+              }
+            }
+          ]
+        },
+        {
+          id: 'ai_compliance',
+          title: 'AI Liability Mandate & Inference-Cost Spike',
+          desc: 'Regulators and enterprise insurers restrict autonomous AI sign-off in regulated finance, audit, and healthcare—while power-grid bottlenecks raise compute costs—forcing firms to restore human-in-the-loop oversight roles.',
+          demandIndex: 84, peerBenchmark: 84.5, label: 'Human-in-Loop Mandate', appMult: 0.85, floorBase: 64000, endowReturnRange: [0.01, 0.09],
+          crisis: 'Corporate employers briefly reopen mid-level oversight and governance headcount, asking whether your graduates are trained in risk, audit, and operational controls.',
+          options: [
+            {
+              text: 'Fund Risk, Audit & AI-Governance Operating Tracks (-$5M Cash, +6 Employer Trust, +2% Extra Hiring Lift)',
+              fn: (s) => {
+                s.cash -= 5;
+                s.trust = clamp(s.trust + 6, 0, 100);
+                s.secularDemandMult = Number(clamp((s.secularDemandMult || 1.0) + 0.02, 0.62, 1.15).toFixed(3));
+                return 'Applied governance tracks won steady recruiting from regulated finance and enterprise operators.';
+              }
+            },
+            {
+              text: 'Pocket the Rebound Without Overhauling Core Curriculum (+$4M Cash, +3 Board, -3 Employer Trust)',
+              fn: (s) => {
+                s.cash += 4;
+                s.board = clamp(s.board + 3, 0, 100);
+                s.trust = clamp(s.trust - 3, 0, 100);
+                return 'Saved curriculum spend during the rebound, though recruiters questioned technical depth.';
+              }
+            }
+          ]
+        },
+        {
+          id: 'rate_cut_cycle',
+          title: 'Emergency Rate-Cut & Refinancing Wave',
+          desc: 'After a sluggish stretch, the central bank slashes interest rates. Lower borrowing costs revive private-equity portfolio hiring, search funds, and growth-stage operating roles as projects clear WACC again.',
+          demandIndex: 88, peerBenchmark: 86.0, label: 'Cheap-Capital Wave', appMult: 0.84, floorBase: 68000, endowReturnRange: [0.04, 0.14],
+          crisis: 'Cheaper capital lifts endowment valuations and reopens mid-market PE operating roles—tempting schools to lever up or expand 1-year specialty tracks.',
+          options: [
+            {
+              text: 'Build PE Portfolio-Ops & Search-Fund Recruiting Pipelines (-$4M Cash, +6 Employer Trust)',
+              fn: (s) => {
+                s.cash -= 4;
+                s.trust = clamp(s.trust + 6, 0, 100);
+                return 'Targeted middle-market operating outreach captured the refinancing hiring wave.';
+              }
+            },
+            {
+              text: 'Refinance Debt & Expand 1-Year Finance Intake (+$9M Cash, -$2M/yr Debt Service, +60 1Y grads, +4 Scrutiny)',
+              fn: (s) => {
+                s.cash += 9;
+                s.debtService = Math.max(0, s.debtService - 2);
+                s.pipeline[1].oneYearSeats += 60;
+                s.heat = clamp(s.heat + 4, 0, 100);
+                return 'Lower debt service and 1Y tuition boosted cash flow while adding 60 more grads next year.';
+              }
+            }
+          ]
+        },
+        {
+          id: 'window_shift',
+          title: 'Industry 6-Month Window Normalization & ATS Spam',
+          desc: 'Synthetic AI resume spam breaks legacy ATS recruiting funnels. Multiple top-20 peers quietly normalize 6-month reporting windows—and fold unpaid startup scouting, fractional consulting, and school-backed "AI studios" into placement counts to keep headlines above 90%.',
+          demandIndex: 62, peerBenchmark: 83.0, label: 'Window Shift + ATS Spam', appMult: 0.80, floorBase: 48000, endowReturnRange: [0.01, 0.09],
+          crisis: 'Peer benchmarks jump as rivals stretch the reporting clock. Trustees ask whether you will adopt the new 6-month norm or absorb a standings drop for holding the strict 90-day line.',
+          options: [
+            {
+              text: 'Adopt 6-Month Standard & Launch School-Backed "AI Venture Studio" (-$3M Cash, +2.0 Rank, +6 Scrutiny, Cuts 6-Mo Lever Scrutiny to +5)',
+              fn: (s) => {
+                s.cash -= 3;
+                s.rankScore += 2.0;
+                s.heat = clamp(s.heat + 6, 0, 100);
+                s.sixMonthNormalized = true;
+                if (!s.activeModifiers.some(m => m.id === 'six_mo_norm')) {
+                  s.activeModifiers.push({ id: 'six_mo_norm', label: '6-Mo Norm (clock6m +5 Heat)', positive: false });
+                }
+                return 'Aligned with peer 6-month reporting and opened an AI Venture Studio to absorb unplaced seekers.';
+              }
+            },
+            {
+              text: 'Hold Strict 90-Day Line & Publish Raw Side-by-Side Comparisons (-10 Scrutiny, +2 PC, -2.5 Rank Score)',
+              fn: (s) => {
+                s.heat = clamp(s.heat - 10, 0, 100);
+                s.politicalCapital += 2;
+                s.rankScore -= 2.5;
+                return 'Holding strict 90-day standards cooled press scrutiny while peers who stretched the clock climbed past you.';
+              }
+            }
+          ]
         }
       ];
 
@@ -1326,6 +1438,7 @@
           execPayCapActive: false,
           carouselLockedUntil: 0,
           endowmentDrawMult: 1.0,
+          sixMonthNormalized: false,
           activeModifiers: [],
           wire: [],
           surpriseExpose: false,
@@ -1522,8 +1635,9 @@
         let boost = 0, heat = 0, trust = 0, cost = 0;
         OUTCOME_OPTIONS.forEach(l => {
           if (s.selectedOpts.has(l.id)) {
+            const effHeat = (l.id === 'clock6m' && s.sixMonthNormalized) ? 5 : l.heat;
             boost += l.boost;
-            heat += l.heat;
+            heat += effHeat;
             trust += l.trust;
             cost += l.cost;
           }
@@ -1615,7 +1729,11 @@
         visa_squeeze: { demand: -0.02, app: -0.08, label: 'Visa Caps (-8% Apps)' },
         reindustrial: { demand: 0.05, app: 0.03, label: 'Industrial Re-Build (+5% Hiring)' },
         obbba_repeal: { demand: 0.0, app: 0.11, label: 'Loan Cap Repealed (+11% Apps)' },
-        corp_academies: { demand: -0.06, app: -0.03, label: 'Corporate Academies (-6% Hiring)' }
+        corp_academies: { demand: -0.06, app: -0.03, label: 'Corporate Academies (-6% Hiring)' },
+        visa_rebound: { demand: 0.0, app: 0.09, label: 'Visa Rebound (+9% Apps)' },
+        ai_compliance: { demand: 0.04, app: 0.02, label: 'AI Liability Rule (+4% Hiring)' },
+        rate_cut_cycle: { demand: 0.03, app: 0.0, label: 'Rate-Cut Wave (+3% Hiring)' },
+        window_shift: { demand: -0.03, app: 0.0, label: 'ATS Spam (-3% Hiring)' }
       };
 
       function stepPhase2(s, optionIdx, rng = Math.random) {
@@ -1670,6 +1788,7 @@
           pubPlacedCount,
           fellowsAdded,
           clockAdded,
+          sixMonthNormalized: !!s.sixMonthNormalized,
           pubPct: cp.pubPct,
           realPct: r.realAcceptPct,
           windowLabel: opts.has('clock6m') ? '6 Months Post-Graduation' : '90 Days Post-Graduation',
@@ -2290,7 +2409,7 @@
               <div class="flex flex-wrap justify-between gap-2">
                 <span class="font-bold text-[#141414]">${l.label}</span>
                 <span class="mono text-[11px] ${isClean ? 'text-[#1B5E3F]' : 'text-[#9E2A2B]'}">
-                  ${isClean ? '-12 Scrutiny (Zero Spin)' : `+${l.boost}% Headline, +${l.heat} Scrutiny${l.cost ? `, -$${l.cost}M` : ''}`}
+                  ${isClean ? '-12 Scrutiny (Zero Spin)' : `+${l.boost}% Headline, +${(l.id === 'clock6m' && S.sixMonthNormalized) ? 5 : l.heat} Scrutiny${l.cost ? `, -$${l.cost}M` : ''}`}
                 </span>
               </div>
               <div class="text-[#57534E] mt-0.5">${l.desc}</div>
@@ -2345,10 +2464,10 @@
               <div class="text-[10px] font-bold uppercase text-[#57534E] pb-1 border-b border-[#D8D0C1]">Denominator &amp; Offer Accounting</div>
               <div class="flex justify-between"><span>Total Graduating Class</span><b>${mr.totalGrad}</b></div>
               <div class="flex justify-between text-[#57534E]"><span>Sponsored / Continuing Ed</span><span>-${mr.baseNotSeeking}</span></div>
-              ${mr.ownBizMoved > 0 ? `<div class="flex justify-between text-[#9A6700] font-semibold"><span>"Starting Own Business" Excl.</span><span>-${mr.ownBizMoved}</span></div>` : ''}
+              ${mr.ownBizMoved > 0 ? `<div class="flex justify-between text-[#9A6700] font-semibold"><span>${mr.sixMonthNormalized ? '"AI Studio / Own Venture" Excl.' : '"Starting Own Business" Excl.'}</span><span>-${mr.ownBizMoved}</span></div>` : ''}
               ${mr.quietDropped > 0 ? `<div class="flex justify-between text-[#9A6700] font-semibold"><span>No Recent Info (Unresponsive)</span><span>-${mr.quietDropped}</span></div>` : ''}
               <div class="flex justify-between pt-1 border-t border-[#D8D0C1]"><span>Published "Seeking" Base</span><b>${mr.pubSeekers} <span class="text-[10px] text-[#57534E] font-normal">(Actual: ${mr.actualSeekers})</span></b></div>
-              <div class="flex justify-between"><span>Reported Offers Accepted</span><b>${mr.pubPlacedCount}${mr.fellowsAdded > 0 ? ` <span class="text-[10px] text-[#9A6700]">(+${mr.fellowsAdded} fellows)</span>` : ''}</b></div>
+              <div class="flex justify-between"><span>Reported Offers Accepted</span><b>${mr.pubPlacedCount}${mr.fellowsAdded > 0 ? ` <span class="text-[10px] text-[#9A6700]">(+${mr.fellowsAdded} ${mr.sixMonthNormalized ? 'AI Studio / fellows' : 'fellows'})</span>` : ''}</b></div>
               <div class="flex justify-between pt-1 border-t border-[#141414] font-bold"><span>Published Acceptance Rate</span><span class="text-[#1C3D5A]">${mr.pubPct.toFixed(1)}%</span></div>
             </div>
             <div class="space-y-1.5 bg-[#F6F2EA] border border-[#D8D0C1] p-3">
