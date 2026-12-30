@@ -1249,6 +1249,130 @@
               }
             }
           ]
+        },
+        {
+          id: 'bnpl_tuition',
+          title: 'Fintech BNPL Tuition Financing Pitch',
+          desc: 'With federal Grad PLUS capped, a consumer buy-now-pay-later fintech lender pitches an instant-approval, high-APR tuition installment plan embedded directly in your admissions portal—promising to rescue yield from sticker-shocked applicants.',
+          demandIndex: 64, peerBenchmark: 78.5, label: 'BNPL Tuition Pitch', appMult: 0.83, floorBase: 47000, endowReturnRange: [0.01, 0.09],
+          crisis: 'Admissions warns that sticker-shocked domestic applicants are walking away at deposit time. The fintech lender wants exclusive portal placement in exchange for a revenue-share fee.',
+          options: [
+            {
+              text: 'Embed BNPL Portal Partner (+$10M Cash, +7% Apps, +12 Scrutiny)',
+              fn: (s) => {
+                s.cash += 10;
+                s.secularAppMult = Number(clamp((s.secularAppMult || 1.0) + 0.07, 0.65, 1.15).toFixed(3));
+                s.heat = clamp(s.heat + 12, 0, 100);
+                if (!s.activeModifiers.some(m => m.id === 'bnpl_partner')) {
+                  s.activeModifiers.push({ id: 'bnpl_partner', label: 'BNPL Portal (+7% Apps)', positive: true });
+                }
+                return 'Portal BNPL partner lifted deposits and added $10M in fee share, drawing consumer-finance press scrutiny.';
+              }
+            },
+            {
+              text: 'Reject Fintech Lender & Trim Sticker Tuition (-$6M Cash, -$3K Tuition, -6 Scrutiny, +2 PC)',
+              fn: (s) => {
+                s.cash -= 6;
+                s.tuition = clamp(s.tuition - 3000, 54000, 110000);
+                s.heat = clamp(s.heat - 6, 0, 100);
+                s.politicalCapital += 2;
+                return 'Passed on high-APR installment financing and trimmed sticker tuition by $3K to preserve institutional credibility.';
+              }
+            }
+          ]
+        },
+        {
+          id: 'sponsor_cutoff',
+          title: 'Corporate Sponsorship Freeze & Direct-Promote Shift',
+          desc: 'Major buyout funds and advisory firms formalize direct-promote tracks—cutting tuition-sponsored MBA cohorts in half. Without guaranteed returnees padding your class, a higher share of every graduating class must compete for open-market roles.',
+          demandIndex: 63, peerBenchmark: 78.0, label: 'Sponsor Freeze (More Seekers)', appMult: 0.81, floorBase: 48000, endowReturnRange: [0.02, 0.09],
+          crisis: 'Sponsored seats drop sharply. Every seat you backfill with a self-funded career-switcher pushes your active job-seeking share higher—tightening placement odds for upcoming cohorts.',
+          options: [
+            {
+              text: 'Backfill With Self-Funded Switchers (+$4M Cash, 2Y Seeking Share +6pp)',
+              fn: (s) => {
+                s.cash += 4;
+                s.seekingShare2Y = Math.min(0.92, Number(((s.seekingShare2Y || 0.84) + 0.06).toFixed(2)));
+                if (!s.activeModifiers.some(m => m.id === 'sponsor_freeze')) {
+                  s.activeModifiers.push({ id: 'sponsor_freeze', label: `Sponsor Freeze (${Math.round(s.seekingShare2Y * 100)}% Seeking)`, positive: false });
+                }
+                return `Self-funded switchers kept classrooms full, but pushed active job-seekers to ${Math.round(s.seekingShare2Y * 100)}% of each 2Y cohort.`;
+              }
+            },
+            {
+              text: 'Fund Veteran & Employer-Fellowship Outreach (-$5M Cash, 2Y Seeking +2pp, +4 Employer Trust)',
+              fn: (s) => {
+                s.cash -= 5;
+                s.seekingShare2Y = Math.min(0.92, Number(((s.seekingShare2Y || 0.84) + 0.02).toFixed(2)));
+                s.trust = clamp(s.trust + 4, 0, 100);
+                if (!s.activeModifiers.some(m => m.id === 'sponsor_freeze')) {
+                  s.activeModifiers.push({ id: 'sponsor_freeze', label: `Fellowship Offset (${Math.round(s.seekingShare2Y * 100)}% Seeking)`, positive: false });
+                }
+                return 'Targeted corporate-fellowship and veteran-benefit outreach cushioned the loss of sponsored seats and strengthened employer ties.';
+              }
+            }
+          ]
+        },
+        {
+          id: 'euro_poach',
+          title: 'Overseas 1-Year MBA Visa-Arbitrage Poaching',
+          desc: 'Top European and international 1-year business schools aggressively market half the tuition, one year less foregone salary, and smoother post-study work visas—siphoning high-GMAT global applicants away from 2-year domestic programs.',
+          demandIndex: 68, peerBenchmark: 80.0, label: 'Overseas 1Y Poaching', appMult: 0.78, floorBase: 50000, endowReturnRange: [0.02, 0.10],
+          crisis: 'International application volume slides as global candidates balk at two-year domestic sticker prices and visa uncertainty.',
+          options: [
+            {
+              text: 'Launch Discounted Dual-City 1-Year Track (-$4M Cash, +5% Apps Offset, +60 1Y Grads Next Year)',
+              fn: (s) => {
+                s.cash -= 4;
+                s.secularAppMult = Number(clamp((s.secularAppMult || 1.0) + 0.05, 0.65, 1.15).toFixed(3));
+                if (s.pipeline[1]) s.pipeline[1].oneYearSeats += 60;
+                return 'Launched a dual-city 1-year track to retain international applicants, offsetting most of the app drop while adding 60 1Y grads next year.';
+              }
+            },
+            {
+              text: 'Defend Flagship 2-Year Brand & Boost Merit Aid (-$5M Cash, +2 PC, +2.0 Rank Score)',
+              fn: (s) => {
+                s.cash -= 5;
+                s.politicalCapital += 2;
+                s.rankScore += 2.0;
+                return 'Held the line on flagship 2-year selectivity and merit aid, absorbing the international app headwind to protect brand prestige.';
+              }
+            }
+          ]
+        },
+        {
+          id: 'lender_underwriting',
+          title: 'Private Lender Actuarial Repricing & Risk-Sharing Mandate',
+          desc: 'With federal loans capped, private student lenders replace risk-blind borrowing with actuarial underwriting—pricing APRs directly off applicant-level placement priors and demanding cosigners from career-switchers. Published lender rate tables expose real school-by-school repayment odds, undercutting gamed employment reports.',
+          demandIndex: 64, peerBenchmark: 79.0, label: 'Lender Underwriting Shock', appMult: 0.79, floorBase: 48000, endowReturnRange: [0.01, 0.09],
+          crisis: 'Private lenders now publish transparent school-tier APR spreads that applicants check alongside NRB rankings. Mid-tier and heavily spun programs face either tuition risk-sharing guarantees or a cosigner wall.',
+          options: [
+            {
+              text: 'Sign Tuition Risk-Sharing Guarantee (-$6M Reserve, -$3M/yr First-Loss Drag, -3% Apps; APR Tables Expose Spin)',
+              fn: (s) => {
+                s.cash -= 6;
+                s.riskSharingDragM = (s.riskSharingDragM || 0) + 3;
+                s.lenderUnderwritingActive = true;
+                s.secularAppMult = Number(clamp((s.secularAppMult || 1.0) - 0.03, 0.65, 1.15).toFixed(3));
+                if (!s.activeModifiers.some(m => m.id === 'lender_uw')) {
+                  s.activeModifiers.push({ id: 'lender_uw', label: 'Lender APR Tables + Risk-Share (-$3M/yr)', positive: false });
+                }
+                return 'Signed a lender risk-sharing backstop to keep loans clearing without cosigner walls; lender APR tables now anchor applicant expectations.';
+              }
+            },
+            {
+              text: 'Refuse Risk-Sharing & Accept Cosigner Wall (-9% Apps, +8 Scrutiny, Saves Cash; APR Tables Expose Spin)',
+              fn: (s) => {
+                s.lenderUnderwritingActive = true;
+                s.secularAppMult = Number(clamp((s.secularAppMult || 1.0) - 0.09, 0.65, 1.15).toFixed(3));
+                s.heat = clamp(s.heat + 8, 0, 100);
+                if (!s.activeModifiers.some(m => m.id === 'lender_uw')) {
+                  s.activeModifiers.push({ id: 'lender_uw', label: 'Lender Cosigner Wall (-9% Apps)', positive: false });
+                }
+                return 'Refused tuition risk-sharing. Private lenders imposed steep APRs and cosigner mandates on career-switchers, exposing real repayment odds.';
+              }
+            }
+          ]
         }
       ];
 
@@ -1285,7 +1409,7 @@
             FIXED_SHOCKS[2024],
             FIXED_SHOCKS[2025],
             { ...FIXED_SHOCKS[2026], id: 'obbba_cap' },
-            ...FUTURE_WRENCHES.filter(w => !usedIds.has(w.id) && w.id !== 'obbba_repeal')
+            ...FUTURE_WRENCHES.filter(w => !usedIds.has(w.id) && w.id !== 'obbba_repeal' && w.id !== 'lender_underwriting')
           ], rng);
           const tl = { 1: earlyPool[0], 2: earlyPool[1] };
           let obbbaYear = 99;
@@ -1294,9 +1418,15 @@
             tl[y] = card;
             if (card && card.id === 'obbba_cap') obbbaYear = y;
           }
+          if (obbbaYear <= 8 && rng() < 0.40) {
+            const uw = FUTURE_WRENCHES.find(w => w.id === 'lender_underwriting');
+            const uwYear = Math.min(10, obbbaYear + 1 + (rng() < 0.5 ? 1 : 0));
+            tl[uwYear] = uw;
+          }
           if (obbbaYear <= 7 && rng() < 0.35) {
             const rep = FUTURE_WRENCHES.find(w => w.id === 'obbba_repeal');
-            tl[obbbaYear <= 6 ? 9 : 10] = rep;
+            const repYr = obbbaYear <= 6 ? 9 : 10;
+            if (!tl[repYr] || tl[repYr].id !== 'lender_underwriting') tl[repYr] = rep;
           }
           return { timeline: tl, obbbaStartYear: obbbaYear };
         }
@@ -1318,11 +1448,15 @@
         return sh && typeof sh.peerBenchmark === 'number' ? sh.peerBenchmark : 82.0;
       }
 
-      function estimateCohortDebt2Y(tuition, nilM, seats, year, obbbaRepealed = false, obbbaStartYear = 2026) {
+      function estimateCohortDebt2Y(tuition, nilM, seats, year, obbbaRepealed = false, obbbaStartYear = 2026, lenderUW = false, avgRealPlaced = 85) {
         const aidPerStudent = Math.min(tuition * 1.7, (nilM * 1e6) / Math.max(1, seats));
         const baseBorrow = Math.max(12000, (tuition * 2 - aidPerStudent) * 0.78 + 18000);
         const privateExcess = (year >= obbbaStartYear && !obbbaRepealed) ? Math.max(0, baseBorrow - 41000) : 0;
-        return Math.round(baseBorrow + privateExcess * 0.08);
+        // Brand-blind risk-based private APR spread: widens strictly with actual unplaced risk (zero prestige discount)
+        const riskSpread = (lenderUW && !obbbaRepealed)
+          ? 0.08 + clamp((85 - avgRealPlaced) / 25, 0, 1.2) * 0.09
+          : 0.08;
+        return Math.round(baseBorrow + privateExcess * riskSpread);
       }
 
       function buildRivals() {
@@ -1439,6 +1573,10 @@
           carouselLockedUntil: 0,
           endowmentDrawMult: 1.0,
           sixMonthNormalized: false,
+          seekingShare2Y: 0.84,
+          lenderUnderwritingActive: false,
+          riskSharingDragM: 0,
+          usedForecastWire: [],
           activeModifiers: [],
           wire: [],
           surpriseExpose: false,
@@ -1510,8 +1648,10 @@
         const avgRecentPub = recentPub.length > 0
           ? recentPub.reduce((a, b) => a + b, 0) / recentPub.length
           : avgRecentReal;
-        // Applicants see published reports (60%) + forum/alumni word-of-mouth reality (40%)
-        const perceivedPlaced = 0.60 * avgRecentPub + 0.40 * avgRecentReal;
+        // Applicants see published reports (60%) + word-of-mouth (40%); private-lender APR tables flip weights to 25% pub / 75% real
+        const perceivedPlaced = s.lenderUnderwritingActive
+          ? (0.25 * avgRecentPub + 0.75 * avgRecentReal)
+          : (0.60 * avgRecentPub + 0.40 * avgRecentReal);
         const repDrag = perceivedPlaced < 85
           ? ((85 - perceivedPlaced) * 0.0135) / Math.pow(brand, 0.75)
           : 0;
@@ -1520,8 +1660,16 @@
         const nilBoost = s.nil * 0.011 * aidMult * (0.85 + brand * 0.2);
         const flexBoost = s.toggles.flex2 ? 0.14 : 0;
         const noise = includeNoise ? randRange(-0.04, 0.04, rng) : 0;
+        // Brand-blind private-lender actuarial underwriting (prices actual placement + loan size, zero prestige discount)
+        let underwritingDrag = 0;
+        if (s.lenderUnderwritingActive && !s.obbbaRepealed) {
+          const unplacedRisk = Math.max(0, 85 - avgRecentReal) / 25;
+          const loanSizeFactor = clamp((s.tuition - 58000) / 32000, 0.25, 1.35);
+          const riskShareShield = (s.riskSharingDragM || 0) > 0 ? 0.50 : 1.0;
+          underwritingDrag = clamp(unplacedRisk * loanSizeFactor * 0.11 * riskShareShield, 0, 0.13);
+        }
         const secApp = typeof s.secularAppMult === 'number' ? s.secularAppMult : 1.0;
-        return clamp((shock.appMult * secApp) * (0.90 + brand * 0.16) - tuitionDrag - boomOppCost - obbbaDrag - repDrag - gmatDrag + nilBoost + flexBoost + noise, 0.18, 1.0);
+        return clamp((shock.appMult * secApp) * (0.90 + brand * 0.16) - tuitionDrag - boomOppCost - obbbaDrag - underwritingDrag - repDrag - gmatDrag + nilBoost + flexBoost + noise, 0.18, 1.0);
       }
 
       function calcPhase1Cash(s, includeNoise = false, rng = Math.random) {
@@ -1535,9 +1683,11 @@
         const endowDraw = s.endowment * 0.018 * (s.endowmentDrawMult || 1.0);
         const totalRev = (twoYearRevenue + returningRev) * 0.55 + oneYearRev + adjunctRev + endowDraw;
         const varOpex = (actualSeats + secondYearSeats) * 0.016;
-        const opex = s.fixedOpex + varOpex + s.debtService;
+        const opex = s.fixedOpex + varOpex + s.debtService + (s.riskSharingDragM || 0);
         const net = totalRev - s.nil - opex;
-        const estDebt = estimateCohortDebt2Y(s.tuition, s.nil, actualSeats, s.year, !!s.obbbaRepealed, s.obbbaStartYear || 2026);
+        const recentRealDebt = s.history.realPlaced.slice(-2);
+        const avgRealDebt = recentRealDebt.length > 0 ? recentRealDebt.reduce((a, b) => a + b, 0) / recentRealDebt.length : 85;
+        const estDebt = estimateCohortDebt2Y(s.tuition, s.nil, actualSeats, s.year, !!s.obbbaRepealed, s.obbbaStartYear || 2026, !!s.lenderUnderwritingActive, avgRealDebt);
         return { fill, actualSeats, totalRev, endowDraw, opex, net, estDebt };
       }
 
@@ -1546,7 +1696,7 @@
         const shock = s.timeline[s.year];
         const brand = getBrandMultiplier(s);
         const totalGrad = grad.seats + grad.oneYearSeats;
-        const seekers2Y = Math.round(grad.seats * 0.84);
+        const seekers2Y = Math.round(grad.seats * (s.seekingShare2Y || 0.84));
         const seekers1Y = Math.round(grad.oneYearSeats * 0.92);
         const totalSeekers = Math.max(1, seekers2Y + seekers1Y);
 
@@ -1642,6 +1792,9 @@
             cost += l.cost;
           }
         });
+        if (s.lenderUnderwritingActive && boost > 0) {
+          heat += 4;
+        }
         const pubPct = clamp(s.currentReport.realAcceptPct + boost, 35, 100.0);
         const effectiveBoost = Number((pubPct - s.currentReport.realAcceptPct).toFixed(1));
         const estHeat = clamp(s.heat + heat, 0, 100);
@@ -1733,7 +1886,8 @@
         visa_rebound: { demand: 0.0, app: 0.09, label: 'Visa Rebound (+9% Apps)' },
         ai_compliance: { demand: 0.04, app: 0.02, label: 'AI Liability Rule (+4% Hiring)' },
         rate_cut_cycle: { demand: 0.03, app: 0.0, label: 'Rate-Cut Wave (+3% Hiring)' },
-        window_shift: { demand: -0.03, app: 0.0, label: 'ATS Spam (-3% Hiring)' }
+        window_shift: { demand: -0.03, app: 0.0, label: 'ATS Spam (-3% Hiring)' },
+        euro_poach: { demand: 0.0, app: -0.07, label: 'Overseas 1Y Poaching (-7% Apps)' }
       };
 
       function stepPhase2(s, optionIdx, rng = Math.random) {
@@ -2812,6 +2966,14 @@
       ]
     };
 
+    const FORECAST_WIRE_BULLETINS = [
+      'Press Wire · Annual industry roundup quotes 29 business-school "thought leaders" predicting a "human-centered AI renaissance" while campus recruiting budgets stay flat.',
+      'Press Wire · Major buyout and growth-equity funds standardize direct-promote Associate-to-VP tracks, bypassing the 2-year MBA sabbatical.',
+      'Press Wire · Anonymous MBA forums dissect a top-tier "employment rebound" after noticing "starting own business" jumped to nearly 9% of the graduating class.',
+      'Press Wire · Private student lenders begin publishing school-by-school underwriting APR spreads—giving applicants a market-priced audit of real repayment odds.',
+      'Press Wire · European 1-year MBA programs run targeted ad campaigns highlighting half the tuition, one less year of foregone pay, and smoother work-visa pathways.'
+    ];
+
     function postYearWire(year, shock) {
       if (!S || !shock) return;
       const isForecast = S.timelineMode === 'blind' || year >= 2027;
@@ -2820,6 +2982,14 @@
       const items = S.timelineMode === 'historical' ? WIRE_BULLETINS[year] : null;
       if (items && items.length) {
         addWire(items[Math.floor(Math.random() * items.length)], 'info');
+      } else if ((S.timelineMode === 'historical' && year >= 2027) || (S.timelineMode === 'blind' && year >= 3)) {
+        const used = S.usedForecastWire || (S.usedForecastWire = []);
+        const avail = FORECAST_WIRE_BULLETINS.filter((_, i) => !used.includes(i));
+        if (avail.length) {
+          const pick = avail[Math.floor(Math.random() * avail.length)];
+          used.push(FORECAST_WIRE_BULLETINS.indexOf(pick));
+          addWire(pick, 'info');
+        }
       }
     }
 
